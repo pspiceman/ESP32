@@ -776,7 +776,7 @@ const DEF={
  rules:{h3:20,h3list:'15,20,25,30,35,40',h4:150,h4list:'50,100,150,200,300,500,700,1000',unit4:10,equal:true,innLimit:0,shot:0,warn:10,timeouts:1,bigNum:'score',turnBtn:false},
  ticker:{on:true,text:'Q24 당구장은 AI 자동득점 시스템 도입으로 고객 여러분께 스마트한 경기 환경을 제공하고 있습니다',dir:'rtl',speed:100},
  members:'김민준,25,150\n이서연,18,100\n박지훈,30,300\n최유나,15,80\n정도윤,22,200',
- view:{mode:'manual',src:'file',ipMaker:'test',ipHost:'192.168.31.208',ipUser:'',ipPass:'',ipStream:'sub',ipRtsp:'',ipJpeg:'',ipTcp:true,fileUrl:'sample_640.mp4',cam:'',camRes:'480',url:'',engine:'engine/3qAutoscore.html',rot:0,fit:'contain',mirror:false,aspect:'auto',vSize:40,vPos:'top',autoDefault:false,aiMissTurn:true,aiHold:true,autoStart:true,rec:true,recSec:120,testBtns:false},
+ view:{mode:'manual',src:'file',ipMaker:'test',ipHost:'192.168.31.208',ipUser:'',ipPass:'',ipStream:'main',ipRtsp:'',ipJpeg:'',ipTcp:true,fileUrl:'sample_640.mp4',cam:'',camRes:'480',url:'',engine:'engine/3qAutoscore.html',rot:0,fit:'contain',mirror:false,aspect:'auto',vSize:40,vPos:'top',autoDefault:false,aiMissTurn:true,aiHold:true,autoStart:true,rec:true,recSec:120,testBtns:false},
  snd:{fx:true,voice:true,vTurn:true,vPoint:false,vol:.8,game:'on'},
  keys:{plus:'Space',minus:'Minus',turn:'Enter',undo:'Backspace'},
  call:{url:''},
@@ -787,7 +787,8 @@ if((S._v||1)<2){S.rules.bigNum='score';S.rules.h4list=DEF.rules.h4list;S._v=2}
 if(S._v<3){S.snd.game='on';S._v=3;LS.set('cue24.settings',S)}
 if(S._v<5){S.view.src='file';S.view.rot=270;S._v=5}
 if(S._v<6){S.view.aspect='auto';S.view.fit='contain';S._v=6}
-if(S._v<7){S.view.rot=0;S.view.vSize=40;S.view.vPos='top';S._v=7;LS.set('cue24.settings',S)}  // 기본: 원본 가로(초구 쪽 왼쪽) · 영상 40% · 위  // 현장 Hikvision 표준 화각(16:9, 초구 쪽=화면 왼쪽) 기준 프리셋
+if(S._v<7){S.view.rot=0;S.view.vSize=40;S.view.vPos='top';S._v=7}
+if(S._v<8){if(S.view.ipMaker==='test')S.view.ipStream='main';S._v=8;LS.set('cue24.settings',S)}  // 테스트 카메라는 메인 스트림만 확인됨  // 기본: 원본 가로(초구 쪽 왼쪽) · 영상 40% · 위  // 현장 Hikvision 표준 화각(16:9, 초구 쪽=화면 왼쪽) 기준 프리셋
 if(/3Q_Score_v\d/i.test(S.view.engine||'')){S.view.engine='engine/3qAutoscore.html';LS.set('cue24.settings',S)}
 function saveS(){LS.set('cue24.settings',S);const e=$('#aSaved');if(e){e.classList.add('on');clearTimeout(saveS.t);saveS.t=setTimeout(()=>e.classList.remove('on'),1200)}}
 
