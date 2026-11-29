@@ -3,13 +3,19 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 점수판의 'PC 카메라' 소스용 (IP 카메라만 쓰면 요청되지 않음) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:allowBackup="true"
         android:label="CamViewer"
         android:icon="@mipmap/ic_launcher"
+        android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.CamViewer">
+
+        <!-- 점수판 + 네이티브 RTSP -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -20,5 +26,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- RTSP 단독 테스트 (앱 설정에서 진입) -->
+        <activity
+            android:name=".RtspTestActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout" />
     </application>
 </manifest>

@@ -1,14 +1,34 @@
 package com.pspiceman.camviewer;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Outline;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
-import android.widget.CheckBox;
+import android.view.ViewOutlineProvider;
+import android.view.WindowManager;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -20,60 +40,158 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.VideoSize;
 import androidx.media3.common.util.UnstableApi;
-import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DecoderCounters;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.rtsp.RtspMediaSource;
+import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
+/**
+ * 점수판(score.html)을 WebView로 띄우고, 영상 패널 자리에 네이티브 RTSP 플레이어(30fps)를 깔아줌.
+ *  - 레이어 순서: [natBox(PlayerView)] 아래 → [WebView(투명 배경)] 위
+ *  - 점수판이 영상 패널 위치·회전·반전·채우기를 window.CamNative.setRect(...) 로 알려줌
+ *  - 터치·버튼·팝업은 모두 웹(위층)에서 처리
+ */
 @OptIn(markerClass = UnstableApi.class)
 public class MainActivity extends AppCompatActivity {
 
-    private static final String DEFAULT_URL = "rtsp://192.168.31.208:554/1/h264major";
-    private static final long RECONNECT_MS = 2000;
+    static final String DEFAULT_URL = "file:///android_asset/score.html";
+    private static final int REQ_CAM = 11;
+    private static final int REQ_FILE = 12;
+    private ValueCallback<Uri[]> fileCb;
 
+    private WebView web;
+    private FrameLayout natBox;
     private PlayerView playerView;
-    private TextView osd;
     private ExoPlayer player;
     private SharedPreferences prefs;
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Handler ui = new Handler(Looper.getMainLooper());
 
-    private String url;
-    private boolean useTcp;
-    private int lastFrames = 0;
-    private int fps = 0;
-    private String resText = "";
-    private String stateText = "연결 중...";
+    private String rtspUrl = null;      // 현재 재생 주소 (null = 정지)
+    private boolean rtspTcp = true;
+    private int lastFrames = 0, fps = 0, vw = 0, vh = 0;
+    private PermissionRequest pendingPerm;
+    private int backCount = 0;
+    private long backTime = 0;
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        playerView = findViewById(R.id.playerView);
-        osd = findViewById(R.id.osd);
-        prefs = getSharedPreferences("cam", MODE_PRIVATE);
-        url = prefs.getString("url", DEFAULT_URL);
-        useTcp = prefs.getBoolean("tcp", true);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        prefs = getSharedPreferences("app", MODE_PRIVATE);
 
-        // 짧게 터치: 상태표시 켜기/끄기, 길게 터치: 설정
-        playerView.setOnClickListener(v ->
-                osd.setVisibility(osd.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
-        playerView.setOnLongClickListener(v -> { showSettings(); return true; });
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(5, 8, 15));
+
+        // 1) 네이티브 영상 박스 (아래층)
+        natBox = new FrameLayout(this);
+        natBox.setBackgroundColor(Color.BLACK);
+        natBox.setVisibility(View.GONE);
+        playerView = (PlayerView) getLayoutInflater().inflate(R.layout.native_player, natBox, false);
+        natBox.addView(playerView);
+        root.addView(natBox, new FrameLayout.LayoutParams(1, 1));
+
+        // 2) 점수판 WebView (위층, 투명 배경)
+        web = new WebView(this);
+        web.setBackgroundColor(Color.TRANSPARENT);
+        WebSettings ws = web.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setAllowFileAccess(true);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        ws.setTextZoom(100);
+        web.addJavascriptInterface(new Bridge(), "CamNative");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
+                if (Build.VERSION.SDK_INT >= 23 && req.isForMainFrame()) {
+                    ui.post(() -> showSettings("점수판 주소를 열 수 없습니다:\n" + err.getDescription()));
+                }
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            // 점수판의 <input type=file> (샘플 영상 선택, 설정 가져오기)
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try {
+                    startActivityForResult(params.createIntent(), REQ_FILE);
+                } catch (Exception e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                // 'PC 카메라' 소스(getUserMedia)용. IP 카메라는 필요 없음.
+                ui.post(() -> {
+                    if (Build.VERSION.SDK_INT < 23
+                            || checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(request.getResources());
+                    } else {
+                        pendingPerm = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM);
+                    }
+                });
+            }
+        });
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        setContentView(root);
+        web.loadUrl(prefs.getString("url", DEFAULT_URL));
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code == REQ_FILE && fileCb != null) {
+            fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            fileCb = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, @NonNull String[] perms, @NonNull int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == REQ_CAM && pendingPerm != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingPerm.grant(pendingPerm.getResources());
+            else pendingPerm.deny();
+            pendingPerm = null;
+        }
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         hideSystemUi();
-        startPlayer();
-        handler.post(fpsTick);
+        web.onResume();
+        if (rtspUrl != null) startPlayer();
+        ui.post(fpsTick);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        handler.removeCallbacksAndMessages(null);
+        ui.removeCallbacks(fpsTick);
+        ui.removeCallbacks(reconnect);
         releasePlayer();
+        web.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        releasePlayer();
+        web.destroy();
+        super.onDestroy();
     }
 
     @Override
@@ -82,125 +200,196 @@ public class MainActivity extends AppCompatActivity {
         if (hasFocus) hideSystemUi();
     }
 
+    /** 뒤로 버튼: 2초 안에 3번 누르면 앱 설정 (키오스크라 일반 뒤로가기는 막음) */
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            long t = System.currentTimeMillis();
+            backCount = (t - backTime < 2000) ? backCount + 1 : 1;
+            backTime = t;
+            if (backCount >= 3) { backCount = 0; showSettings(null); }
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    // ------------------------------------------------------------------ 네이티브 플레이어
+
     private void startPlayer() {
         releasePlayer();
+        if (rtspUrl == null || rtspUrl.isEmpty()) return;
 
-        // 실시간 영상용 최소 버퍼 (지연 최소화)
-        DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(500, 2000, 100, 200)
+        DefaultLoadControl lc = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(500, 2000, 100, 200)   // 실시간용 최소 버퍼
                 .build();
-
-        player = new ExoPlayer.Builder(this)
-                .setLoadControl(loadControl)
-                .build();
+        player = new ExoPlayer.Builder(this).setLoadControl(lc).build();
         playerView.setPlayer(player);
 
-        RtspMediaSource source = new RtspMediaSource.Factory()
-                .setForceUseRtpTcp(useTcp)
+        RtspMediaSource src = new RtspMediaSource.Factory()
+                .setForceUseRtpTcp(rtspTcp)
                 .setTimeoutMs(5000)
-                .createMediaSource(MediaItem.fromUri(Uri.parse(url)));
+                .createMediaSource(MediaItem.fromUri(Uri.parse(rtspUrl)));
 
         player.addListener(new Player.Listener() {
             @Override
             public void onPlaybackStateChanged(int state) {
-                if (state == Player.STATE_BUFFERING) stateText = "버퍼링...";
-                else if (state == Player.STATE_READY) stateText = "재생 중";
-                else if (state == Player.STATE_ENDED) { stateText = "스트림 종료 → 재연결"; scheduleReconnect(); }
-                updateOsd();
+                if (state == Player.STATE_READY) notifyJs("playing", null);
+                else if (state == Player.STATE_ENDED) { notifyJs("error", "스트림 종료"); scheduleReconnect(); }
             }
 
             @Override
-            public void onVideoSizeChanged(@NonNull VideoSize size) {
-                resText = size.width + "x" + size.height;
-                updateOsd();
+            public void onVideoSizeChanged(@NonNull VideoSize s) {
+                vw = s.width; vh = s.height;
             }
 
             @Override
-            public void onPlayerError(@NonNull PlaybackException error) {
-                stateText = "오류: " + error.getErrorCodeName() + " → 재연결";
-                updateOsd();
+            public void onPlayerError(@NonNull PlaybackException e) {
+                notifyJs("error", e.getErrorCodeName());
                 scheduleReconnect();
             }
         });
 
-        stateText = "연결 중... (" + (useTcp ? "TCP" : "UDP") + ")";
-        updateOsd();
-        player.setMediaSource(source);
+        lastFrames = 0;
+        notifyJs("connecting", null);
+        player.setMediaSource(src);
         player.setPlayWhenReady(true);
         player.prepare();
     }
 
     private void releasePlayer() {
-        if (player != null) {
-            player.release();
-            player = null;
-        }
-        lastFrames = 0;
-    }
-
-    private void scheduleReconnect() {
-        handler.removeCallbacks(reconnect);
-        handler.postDelayed(reconnect, RECONNECT_MS);
+        if (player != null) { player.release(); player = null; }
+        playerView.setPlayer(null);
+        lastFrames = 0; fps = 0;
     }
 
     private final Runnable reconnect = this::startPlayer;
 
-    // 1초마다 실제 화면에 그린 프레임 수로 fps 계산
+    private void scheduleReconnect() {
+        ui.removeCallbacks(reconnect);
+        if (rtspUrl != null) ui.postDelayed(reconnect, 2000);
+    }
+
     private final Runnable fpsTick = new Runnable() {
+        int n = 0;
         @Override
         public void run() {
             if (player != null) {
                 DecoderCounters c = player.getVideoDecoderCounters();
                 if (c != null) {
                     c.ensureUpdated();
-                    int frames = c.renderedOutputBufferCount;
-                    fps = Math.max(0, frames - lastFrames);
-                    lastFrames = frames;
-                } else {
-                    fps = 0;
+                    fps = Math.max(0, c.renderedOutputBufferCount - lastFrames);
+                    lastFrames = c.renderedOutputBufferCount;
                 }
+                if (++n % 2 == 0 && player.getPlaybackState() == Player.STATE_READY) notifyJs("playing", null);
             }
-            updateOsd();
-            handler.postDelayed(this, 1000);
+            ui.postDelayed(this, 1000);
         }
     };
 
-    private void updateOsd() {
-        osd.setText(stateText + "   " + resText + "   " + fps + " fps\n" + url);
+    private void notifyJs(String state, String msg) {
+        String js = "window.__camNative&&window.__camNative({state:'" + state + "',w:" + vw + ",h:" + vh
+                + ",fps:" + fps + (msg != null ? ",msg:" + jsStr(msg) : "") + "})";
+        web.post(() -> web.evaluateJavascript(js, null));
     }
 
-    private void showSettings() {
+    private static String jsStr(String s) {
+        return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ") + "'";
+    }
+
+    /** 점수판이 알려준 위치(px)에 영상 박스 배치. 회전 시 플레이어는 가로·세로를 바꿔 돌림 */
+    private void placeBox(float x, float y, float w, float h, int rot, boolean mirror, boolean cover, float radius) {
+        int bw = Math.max(1, Math.round(w)), bh = Math.max(1, Math.round(h));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(bw, bh);
+        natBox.setLayoutParams(lp);
+        natBox.setX(x);
+        natBox.setY(y);
+        final float r = radius;
+        natBox.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), r); }
+        });
+        natBox.setClipToOutline(true);
+
+        boolean side = rot == 90 || rot == 270;
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(side ? bh : bw, side ? bw : bh, Gravity.CENTER);
+        playerView.setLayoutParams(plp);
+        playerView.setRotation(rot);
+        playerView.setScaleX(mirror ? -1f : 1f);
+        playerView.setResizeMode(cover ? AspectRatioFrameLayout.RESIZE_MODE_ZOOM : AspectRatioFrameLayout.RESIZE_MODE_FIT);
+        natBox.setVisibility(View.VISIBLE);
+    }
+
+    // ------------------------------------------------------------------ JS 브릿지 (window.CamNative)
+
+    private class Bridge {
+        @JavascriptInterface public boolean available() { return true; }
+
+        @JavascriptInterface public void play(String url, boolean tcp) {
+            ui.post(() -> {
+                if (url.equals(rtspUrl) && tcp == rtspTcp && player != null) return;
+                rtspUrl = url; rtspTcp = tcp;
+                startPlayer();
+            });
+        }
+
+        @JavascriptInterface public void setRect(double x, double y, double w, double h, int rot, boolean mirror, boolean cover, double radius) {
+            ui.post(() -> placeBox((float) x, (float) y, (float) w, (float) h, rot, mirror, cover, (float) radius));
+        }
+
+        @JavascriptInterface public void hide() {
+            ui.post(() -> natBox.setVisibility(View.GONE));
+        }
+
+        @JavascriptInterface public void stop() {
+            ui.post(() -> {
+                rtspUrl = null;
+                ui.removeCallbacks(reconnect);
+                releasePlayer();
+                natBox.setVisibility(View.GONE);
+            });
+        }
+
+        @JavascriptInterface public void openSettings() {
+            ui.post(() -> showSettings(null));
+        }
+    }
+
+    // ------------------------------------------------------------------ 앱 설정
+
+    private void showSettings(String msg) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad / 2, pad, 0);
 
-        final EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setText(url);
-        box.addView(input);
-
-        final CheckBox tcp = new CheckBox(this);
-        tcp.setText("TCP 전송 (끄면 UDP: 지연 적지만 와이파이에서 깨질 수 있음)");
-        tcp.setChecked(useTcp);
-        box.addView(tcp);
+        if (msg != null) {
+            TextView t = new TextView(this);
+            t.setText(msg);
+            t.setTextColor(Color.rgb(220, 80, 80));
+            box.addView(t);
+        }
+        TextView lb = new TextView(this);
+        lb.setText("점수판 주소 (기본: 앱에 내장된 score.html)");
+        box.addView(lb);
+        final EditText in = new EditText(this);
+        in.setSingleLine(true);
+        in.setText(prefs.getString("url", DEFAULT_URL));
+        box.addView(in);
 
         new AlertDialog.Builder(this)
-                .setTitle("RTSP 주소")
+                .setTitle("CamViewer 설정")
                 .setView(box)
-                .setPositiveButton("저장 후 재생", (d, w) -> {
-                    url = input.getText().toString().trim();
-                    useTcp = tcp.isChecked();
-                    prefs.edit().putString("url", url).putBoolean("tcp", useTcp).apply();
-                    startPlayer();
+                .setPositiveButton("저장 후 열기", (d, w) -> {
+                    String u = in.getText().toString().trim();
+                    prefs.edit().putString("url", u.isEmpty() ? DEFAULT_URL : u).apply();
+                    web.loadUrl(prefs.getString("url", DEFAULT_URL));
                 })
-                .setNeutralButton("기본값", (d, w) -> {
-                    url = DEFAULT_URL;
-                    useTcp = true;
-                    prefs.edit().clear().apply();
-                    startPlayer();
+                .setNeutralButton("RTSP 단독 테스트", (d, w) ->
+                        startActivity(new Intent(this, RtspTestActivity.class)))
+                .setNegativeButton("기본값(내장)", (d, w) -> {
+                    prefs.edit().remove("url").apply();
+                    web.loadUrl(DEFAULT_URL);
                 })
-                .setNegativeButton("취소", null)
                 .show();
     }
 
