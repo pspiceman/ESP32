@@ -13,7 +13,19 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    // 빌드마다 같은 서명 → 태블릿에서 지우지 않고 업데이트 설치 가능
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled false
         }
