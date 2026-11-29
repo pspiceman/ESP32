@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP 카메라 테스트</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111; color: #eee;
+    font-family: sans-serif; font-size: 15px; }
+  #wrap { display: flex; height: 100%; }
+  #panel { width: 360px; padding: 10px; background: #1c1c1c; overflow-y: auto; }
+  #view { flex: 1; display: flex; align-items: center; justify-content: center;
+    background: #000; position: relative; overflow: hidden; }
+  #view img, #view video { max-width: 100%; max-height: 100%; }
+  #osd { position: absolute; left: 8px; top: 8px; background: rgba(0,0,0,.6);
+    padding: 4px 8px; font-size: 13px; border-radius: 4px; }
+  details { background: #242424; border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+  summary { font-weight: bold; cursor: pointer; padding: 2px 0; }
+  label { display: block; margin-top: 8px; font-size: 12px; color: #aaa; }
+  label.chk { display: flex; align-items: center; color: #ddd; font-size: 14px; }
+  label.chk input { width: auto; margin-right: 6px; }
+  input, select { width: 100%; padding: 7px; font-size: 15px; background: #2f2f2f;
+    color: #fff; border: 1px solid #444; border-radius: 4px; }
+  .row { display: flex; }
+  .row > * { flex: 1; }
+  .row > * + * { margin-left: 6px; }
+  button { width: 100%; padding: 10px; margin-top: 8px; font-size: 15px;
+    border: 0; border-radius: 4px; background: #2d6cdf; color: #fff; cursor: pointer; }
+  button.gray { background: #444; }
+  button.green { background: #2a8a4a; }
+  button.sm { width: auto; padding: 5px 10px; margin: 4px 4px 0 0; font-size: 13px; }
+  #log { margin-top: 8px; font-size: 12px; color: #9c9; white-space: pre-wrap;
+    max-height: 160px; overflow-y: auto; background: #000; padding: 6px; }
+  #url { font-size: 12px; color: #fc6; word-break: break-all; margin-top: 6px; }
+  #scanStatus { font-size: 13px; color: #fc6; margin-top: 6px; }
+  .host { background: #1a1a1a; border: 1px solid #333; border-radius: 4px;
+    padding: 6px; margin-top: 6px; overflow: hidden; }
+  .host b { color: #6cf; }
+  .host .st { font-size: 12px; color: #aaa; }
+  .host img { float: right; width: 96px; margin-left: 6px; border: 1px solid #444; }
+  .note { font-size: 12px; color: #888; margin-top: 6px; line-height: 1.4; }
+  body.full #panel { display: none; }
+</style>
+</head>
+<body class="">
+<div id="wrap">
+  <div id="panel">
+
+    <details id="secScan">
+      <summary>① 카메라 검색</summary>
+      <label>대역 / 범위</label>
+      <div class="row">
+        <input id="scanBase" value="192.168.31.">
+        <input id="scanFrom" value="2" style="flex:0 0 56px">
+        <input id="scanTo" value="254" style="flex:0 0 56px">
+      </div>
+      <label>포트 (쉼표 구분)</label>
+      <input id="scanPorts" value="80,8080">
+      <div class="row">
+        <button id="btnScan" class="green">검색 시작</button>
+        <button id="btnScanStop" class="gray">중지</button>
+      </div>
+      <div id="scanStatus"></div>
+      <div id="scanList"></div>
+      <div class="note">웹(HTTP) 응답이 있는 기기를 찾고, 로그인 없이 스냅샷이 나오면 미리보기를 보여줍니다.
+        로그인이 필요한 카메라는 "웹 열기"로 제조사 로그인 화면을 확인하세요.
+        브라우저에서 "로컬 네트워크 접근" 허용 창이 뜨면 허용하세요.</div>
+    </details>
+
+    <details id="secCam" open="">
+      <summary>② 카메라 설정 / 재생</summary>
+      <label>카메라 IP / 포트</label>
+      <div class="row">
+        <input id="ip" value="192.168.31.208">
+        <input id="port" value="80" style="flex:0 0 70px">
+      </div>
+      <label>제조사 프리셋</label>
+      <select id="preset">
+        <option value="">직접 입력</option>
+        <option value="jpgmul" selected="">IM20A03 계열 (jpgmulreq)</option>
+        <option value="hik">Hikvision</option>
+        <option value="dahua">Dahua 계열</option>
+        <option value="axis">Axis</option>
+        <option value="generic">일반</option>
+      </select>
+      <label>재생 방식</label>
+      <select id="mode">
+        <option value="snap">스냅샷 반복 (JPEG, 호환성 최고)</option>
+        <option value="mjpeg">MJPEG 스트림</option>
+        <option value="hls">HLS (.m3u8)</option>
+      </select>
+      <label>경로 ({key}=세션값, {n}=요청번호 자동 치환)</label>
+      <input id="path" value="/jpgmulreq/1/image.jpg?key={key}&amp;lq={n}">
+      <label>계정 (없으면 비워두기)</label>
+      <div class="row">
+        <input id="user" placeholder="admin">
+        <input id="pass" type="password" placeholder="password">
+      </div>
+      <label>스냅샷 간격 (ms)</label>
+      <input id="interval" type="number" value="70">
+      <button id="btnStart">▶ 시작</button>
+      <div class="row">
+        <button id="btnStop" class="gray">■ 정지</button>
+        <button id="btnFull" class="gray">전체화면</button>
+      </div>
+      <button id="btnOpen" class="gray">카메라 주소 새 탭으로 열기 (로그인용)</button>
+      <div id="url"></div>
+    </details>
+
+    <details id="secExport" open="">
+      <summary>③ 탭용 파일 저장</summary>
+      <label class="chk"><input type="checkbox" id="exAuto" checked=""> 열자마자 자동 재생 + 전체화면</label>
+      <label class="chk"><input type="checkbox" id="exPass" checked=""> 비밀번호 포함</label>
+      <button id="btnExport" class="green">현재 설정으로 탭용 HTML 저장</button>
+      <div class="note">PC에서 영상이 나오는 걸 확인한 뒤 누르세요. 설정이 들어간 cam_tab.html이 다운로드됩니다.
+        그 파일을 탭으로 옮겨 크롬에서 열면 바로 재생됩니다. 재생 중 화면을 터치하면 설정 패널이 다시 나옵니다.</div>
+    </details>
+
+    <div id="log"></div>
+  </div>
+
+  <div id="view">
+    <div id="osd">대기 중</div>
+  </div>
+</div>
+
+<script>
+// ※ 구형 안드로이드(7.x) 크롬/WebView 호환을 위해 ES5 문법만 사용
+var BAKED = {"ip":"192.168.31.208","port":"80","preset":"jpgmul","mode":"snap","path":"/jpgmulreq/1/image.jpg?key={key}&lq={n}","user":"","pass":"","interval":"70","autostart":true}; // @@BAKED@@
+
+var PRESETS = {
+  jpgmul:  { name: 'IM20A03(jpgmulreq)', snap: '/jpgmulreq/1/image.jpg?key={key}&lq={n}',
+             close: '/jpgmulreq/1/image.jpg?close=true&key={key}' },
+  hik:     { name: 'Hikvision', mjpeg: '/ISAPI/Streaming/channels/102/httpPreview',
+             snap: '/ISAPI/Streaming/channels/101/picture', hls: '/stream.m3u8' },
+  dahua:   { name: 'Dahua',     mjpeg: '/cgi-bin/mjpg/video.cgi?channel=1&subtype=1',
+             snap: '/cgi-bin/snapshot.cgi?channel=1', hls: '/stream.m3u8' },
+  axis:    { name: 'Axis',      mjpeg: '/axis-cgi/mjpg/video.cgi',
+             snap: '/axis-cgi/jpg/image.cgi', hls: '/stream.m3u8' },
+  generic: { name: '일반',      mjpeg: '/video.mjpg',
+             snap: '/snapshot.jpg', hls: '/stream.m3u8' }
+};
+// 검색 시 확인할 스냅샷 경로 (무인증으로 이미지가 나오면 카메라로 판단)
+var PROBE_SNAPS = [
+  ['jpgmul', '/jpgmulreq/1/image.jpg?key={key}&lq={n}'],
+  ['hik', '/ISAPI/Streaming/channels/101/picture'],
+  ['dahua', '/cgi-bin/snapshot.cgi?channel=1'],
+  ['axis', '/axis-cgi/jpg/image.cgi'],
+  ['generic', '/snapshot.jpg'],
+  ['generic', '/snap.jpg'],
+  ['generic', '/image.jpg'],
+  ['generic', '/tmpfs/auto.jpg']
+];
+var FIELDS = ['ip', 'port', 'preset', 'mode', 'path', 'user', 'pass', 'interval'];
+
+function $(id) { return document.getElementById(id); }
+var view = $('view'), osd = $('osd');
+var timer = null, mediaEl = null, frames = 0, fpsTimer = null, retryTimer = null;
+
+function log(msg) {
+  var d = new Date();
+  var t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) +
+          ':' + ('0' + d.getSeconds()).slice(-2);
+  $('log').textContent = t + ' ' + msg + '\n' + $('log').textContent;
+}
+
+function hostPart(ip, port) {
+  return ip + (port && port != '80' ? ':' + port : '');
+}
+
+function buildUrl(withAuth) {
+  var path = $('path').value.trim();
+  if (path.charAt(0) !== '/') path = '/' + path;
+  var auth = '';
+  if (withAuth && $('user').value) {
+    auth = encodeURIComponent($('user').value) + ':' +
+           encodeURIComponent($('pass').value) + '@';
+  }
+  return 'http://' + auth + hostPart($('ip').value.trim(), $('port').value.trim()) + path;
+}
+
+function addBust(url) {
+  return url + (url.indexOf('?') >= 0 ? '&' : '?') + '_t=' + new Date().getTime();
+}
+
+function applyPreset() {
+  var p = PRESETS[$('preset').value];
+  if (!p) return;
+  if (p[$('mode').value]) $('path').value = p[$('mode').value];
+  else if (p.snap) { $('mode').value = 'snap'; $('path').value = p.snap; log(p.name + ': 스냅샷 방식만 지원'); }
+}
+
+// {key},{n} 자리표시자가 있으면 치환, 없으면 캐시 방지값 추가
+function fillUrl(url, key, n) {
+  if (url.indexOf('{key}') >= 0 || url.indexOf('{n}') >= 0)
+    return url.replace('{key}', key).replace('{n}', n);
+  return addBust(url);
+}
+var closeUrl = null;
+
+function getCfg() {
+  var c = {};
+  for (var i = 0; i < FIELDS.length; i++) c[FIELDS[i]] = $(FIELDS[i]).value;
+  return c;
+}
+function setCfg(c) {
+  for (var i = 0; i < FIELDS.length; i++)
+    if (c[FIELDS[i]] !== undefined && c[FIELDS[i]] !== null) $(FIELDS[i]).value = c[FIELDS[i]];
+}
+function save() {
+  try { localStorage.setItem('cam_cfg2', JSON.stringify(getCfg())); } catch (e) {}
+}
+function load() {
+  try { var s = localStorage.getItem('cam_cfg2'); if (s) setCfg(JSON.parse(s)); } catch (e) {}
+}
+
+/* ---------------- 재생 ---------------- */
+
+function stop() {
+  if (closeUrl) { var ci = new Image(); ci.src = closeUrl + '&_t=' + new Date().getTime(); closeUrl = null; }
+  if (timer) { clearTimeout(timer); timer = null; }
+  if (fpsTimer) { clearInterval(fpsTimer); fpsTimer = null; }
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  if (mediaEl) {
+    if (mediaEl.tagName === 'IMG') mediaEl.src = '';
+    else { try { mediaEl.pause(); } catch (e) {} mediaEl.removeAttribute('src'); }
+    if (mediaEl.parentNode) mediaEl.parentNode.removeChild(mediaEl);
+    mediaEl = null;
+  }
+  osd.textContent = '정지';
+}
+
+function start() {
+  stop();
+  save();
+  var mode = $('mode').value;
+  var url = buildUrl(false), urlAuth = buildUrl(true);
+  $('url').textContent = url;
+  log('시작: ' + mode + ' → ' + url);
+  if (mode === 'mjpeg') startMjpeg(url, urlAuth);
+  else if (mode === 'snap') startSnap(url, urlAuth);
+  else startHls(url);
+}
+
+function startMjpeg(url, urlAuth) {
+  var img = new Image(), triedAuth = false;
+  mediaEl = img; view.appendChild(img);
+  osd.textContent = 'MJPEG 연결 중...';
+  img.onload = function () {
+    osd.textContent = 'MJPEG ' + img.naturalWidth + 'x' + img.naturalHeight;
+    log('MJPEG 연결 성공');
+  };
+  img.onerror = function () {
+    if (mediaEl !== img) return;
+    if (!triedAuth && $('user').value) {
+      triedAuth = true; log('실패 → 주소에 계정 넣어서 재시도');
+      img.src = addBust(urlAuth); return;
+    }
+    osd.textContent = 'MJPEG 오류 - 3초 후 재연결';
+    log('MJPEG 오류 (주소/인증/방식 확인)');
+    retryTimer = setTimeout(function () {
+      if (mediaEl === img) { triedAuth = false; img.src = addBust(url); }
+    }, 3000);
+  };
+  img.src = fillUrl(url, new Date().getTime(), 11);
+}
+
+function startSnap(url, urlAuth) {
+  var shown = new Image(), useUrl = url, triedAuth = false, errCount = 0, first = true;
+  var key = new Date().getTime(), n = 10;
+  var p = PRESETS[$('preset').value];
+  if (p && p.close && url.indexOf('{key}') >= 0)
+    closeUrl = url.split('/jpgmulreq/')[0] + p.close.replace('{key}', key);
+  mediaEl = shown; view.appendChild(shown);
+  frames = 0;
+  var interval = parseInt($('interval').value, 10) || 200;
+  osd.textContent = '스냅샷 연결 중...';
+  fpsTimer = setInterval(function () {
+    if (shown.naturalWidth)
+      osd.textContent = '스냅샷 ' + frames + ' fps  ' + shown.naturalWidth + 'x' + shown.naturalHeight;
+    frames = 0;
+  }, 1000);
+  function next() {
+    var loader = new Image();
+    loader.onload = function () {
+      if (mediaEl !== shown) return;
+      if (first || errCount > 0) log('스냅샷 수신 성공');
+      first = false; errCount = 0;
+      shown.src = loader.src; frames++;
+      timer = setTimeout(next, interval);
+    };
+    loader.onerror = function () {
+      if (mediaEl !== shown) return;
+      errCount++;
+      if (!triedAuth && $('user').value) {
+        triedAuth = true; useUrl = urlAuth; log('실패 → 주소에 계정 넣어서 재시도');
+      } else if (errCount % 5 === 1) {
+        log('스냅샷 오류 x' + errCount); osd.textContent = '스냅샷 오류 (재시도 중)';
+      }
+      timer = setTimeout(next, 1000);
+    };
+    n = n >= 3000 ? 10 : n + 1;
+    loader.src = fillUrl(useUrl, key, n);
+  }
+  next();
+}
+
+function startHls(url) {
+  var v = document.createElement('video');
+  v.autoplay = true; v.muted = true; v.controls = true;
+  v.setAttribute('playsinline', '');
+  mediaEl = v; view.appendChild(v);
+  osd.textContent = 'HLS 연결 중...';
+  v.onplaying = function () { osd.textContent = 'HLS ' + v.videoWidth + 'x' + v.videoHeight; log('HLS 재생 시작'); };
+  v.onerror = function () {
+    osd.textContent = 'HLS 오류';
+    log('HLS 오류. PC 크롬은 HLS를 직접 못 틀 수 있음(안드로이드 크롬은 대체로 가능)');
+  };
+  v.src = url;
+  var p = v.play();
+  if (p && p['catch']) p['catch'](function (e) { log('play() 실패: ' + e); });
+}
+
+function setFull(on) {
+  document.body.className = on ? 'full' : '';
+  var el = document.documentElement;
+  var isFs = document.fullscreenElement || document.webkitFullscreenElement;
+  try {
+    if (on && !isFs) { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
+    if (!on && isFs) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+  } catch (e) {}
+}
+
+/* ---------------- 카메라 검색 ---------------- */
+
+var scanning = false;
+
+// 해당 IP:포트가 HTTP로 응답하는지 확인
+function probeHttp(ip, port, cb) {
+  var url = 'http://' + hostPart(ip, port) + '/';
+  var done = false;
+  function fin(ok) { if (!done) { done = true; cb(ok); } }
+  if (window.fetch && window.AbortController) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); fin(false); }, 2500);
+    fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+      .then(function () { clearTimeout(t); fin(true); })
+      ['catch'](function () { clearTimeout(t); fin(false); });
+  } else {
+    // 구형 브라우저: 이미지 요청이 빨리 끝나면(성공/실패 무관) 기기가 있다고 판단
+    var img = new Image(), t0 = new Date().getTime();
+    var t2 = setTimeout(function () { img.src = ''; fin(false); }, 2500);
+    img.onload = img.onerror = function () {
+      clearTimeout(t2); fin(new Date().getTime() - t0 < 1500);
+    };
+    img.src = url + 'favicon.ico?_t=' + t0;
+  }
+}
+
+function tryImage(url, timeout, cb) {
+  var img = new Image(), done = false;
+  var t = setTimeout(function () { if (!done) { done = true; img.src = ''; cb(false); } }, timeout);
+  img.onload = function () { if (!done) { done = true; clearTimeout(t); cb(img.naturalWidth > 0, img); } };
+  img.onerror = function () { if (!done) { done = true; clearTimeout(t); cb(false); } };
+  img.src = url;
+}
+
+// 응답한 기기에서 무인증 스냅샷 경로를 차례로 시도
+function identify(ip, port, cb) {
+  var i = 0;
+  function nextPath() {
+    if (i >= PROBE_SNAPS.length) { cb(null); return; }
+    var item = PROBE_SNAPS[i++];
+    var url = 'http://' + hostPart(ip, port) + item[1];
+    tryImage(fillUrl(url, new Date().getTime(), 11), 3000, function (ok, img) {
+      if (ok) cb({ preset: item[0], path: item[1], url: url, w: img.naturalWidth, h: img.naturalHeight });
+      else nextPath();
+    });
+  }
+  nextPath();
+}
+
+function addHostRow(ip, port) {
+  var hp = hostPart(ip, port);
+  var row = document.createElement('div');
+  row.className = 'host';
+  row.innerHTML = '<b>' + hp + '</b>' + (/\.1$/.test(ip) ? ' <span class="st">(공유기일 가능성)</span>' : '') +
+    '<div class="st">카메라 여부 확인 중...</div>';
+  var st = row.getElementsByTagName('div')[0];
+  var btns = document.createElement('div');
+  row.appendChild(btns);
+
+  function mkBtn(text, fn, cls) {
+    var b = document.createElement('button');
+    b.className = 'sm ' + (cls || 'gray'); b.textContent = text; b.onclick = fn;
+    btns.appendChild(b);
+  }
+  mkBtn('웹 열기', function () { window.open('http://' + hp + '/', '_blank'); });
+  $('scanList').appendChild(row);
+
+  identify(ip, port, function (r) {
+    if (r) {
+      st.textContent = '무인증 스냅샷 OK · ' + PRESETS[r.preset].name + ' 경로 · ' + r.w + 'x' + r.h;
+      st.style.color = '#7e7';
+      var th = new Image(); th.src = fillUrl(r.url, new Date().getTime(), 12);
+      row.insertBefore(th, row.firstChild);
+      mkBtn('이 카메라 사용', function () {
+        $('ip').value = ip; $('port').value = port;
+        $('preset').value = r.preset; $('mode').value = 'snap'; $('path').value = r.path;
+        $('secCam').open = true; start();
+      }, 'green');
+      log('카메라 발견: ' + hp + ' (' + PRESETS[r.preset].name + ')');
+    } else {
+      st.textContent = '웹 응답 있음 · 로그인 필요하거나 카메라 아님';
+      mkBtn('IP만 넣기', function () {
+        $('ip').value = ip; $('port').value = port; $('secCam').open = true;
+        log(hp + ' 입력됨. 제조사 프리셋과 계정을 넣고 시작하세요');
+      });
+    }
+  });
+}
+
+function scan() {
+  if (scanning) return;
+  var base = $('scanBase').value.trim();
+  if (base.charAt(base.length - 1) !== '.') base += '.';
+  var from = parseInt($('scanFrom').value, 10) || 1;
+  var to = Math.min(parseInt($('scanTo').value, 10) || 254, 254);
+  var ports = $('scanPorts').value.split(',');
+  var targets = [];
+  for (var n = from; n <= to; n++)
+    for (var k = 0; k < ports.length; k++)
+      if (ports[k].trim()) targets.push({ ip: base + n, port: ports[k].trim() });
+
+  $('scanList').innerHTML = '';
+  scanning = true;
+  var idx = 0, active = 0, done = 0, found = 0, CONC = 24;
+  log('검색 시작: ' + base + from + '~' + to + ' 포트 ' + ports.join(','));
+
+  function status() {
+    $('scanStatus').textContent = (scanning ? '검색 중 ' : '완료 ') + done + '/' + targets.length +
+      ' · 응답 기기 ' + found + '대';
+  }
+  function pump() {
+    while (scanning && active < CONC && idx < targets.length) {
+      (function (t) {
+        active++;
+        probeHttp(t.ip, t.port, function (ok) {
+          active--; done++;
+          if (ok && scanning) { found++; addHostRow(t.ip, t.port); }
+          if (done >= targets.length) { scanning = false; log('검색 완료: ' + found + '대 응답'); }
+          status(); pump();
+        });
+      })(targets[idx++]);
+    }
+  }
+  status(); pump();
+}
+
+/* ---------------- 탭용 파일 저장 ---------------- */
+
+function exportHtml() {
+  var cfg = getCfg();
+  if (!$('exPass').checked) cfg.pass = '';
+  cfg.autostart = $('exAuto').checked;
+
+  var clone = document.documentElement.cloneNode(true);
+  // 실행 중 상태 제거
+  var cv = clone.querySelector('#view');
+  var media = cv.querySelectorAll('img, video');
+  for (var i = 0; i < media.length; i++) media[i].parentNode.removeChild(media[i]);
+  clone.querySelector('#osd').textContent = '대기 중';
+  clone.querySelector('#log').textContent = '';
+  clone.querySelector('#url').textContent = '';
+  clone.querySelector('#scanList').innerHTML = '';
+  clone.querySelector('#scanStatus').textContent = '';
+  clone.querySelector('body').className = '';
+
+  var sc = clone.querySelector('script');
+  var marker = '@@' + 'BAKED@@';
+  var re = new RegExp('var BAKED = .*?; // ' + marker);
+  var json = JSON.stringify(cfg).replace(/</g, '\\u003c');
+  sc.text = sc.text.replace(re, function () { return 'var BAKED = ' + json + '; // ' + marker; });
+
+  var html = '<!DOCTYPE html>\n' + clone.outerHTML;
+  var blob = new Blob([html], { type: 'text/html' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cam_tab.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  log('cam_tab.html 저장됨 → 탭으로 옮겨서 크롬으로 여세요');
+}
+
+/* ---------------- 초기화 ---------------- */
+
+$('preset').onchange = applyPreset;
+$('mode').onchange = applyPreset;
+$('btnStart').onclick = start;
+$('btnStop').onclick = stop;
+$('btnFull').onclick = function () { setFull(true); };
+$('btnOpen').onclick = function () { window.open(buildUrl(false), '_blank'); };
+$('btnScan').onclick = function () { $('secScan').open = true; scan(); };
+$('btnScanStop').onclick = function () { scanning = false; log('검색 중지'); };
+$('btnExport').onclick = function () {
+  try { exportHtml(); }
+  catch (e) { log('저장 오류: ' + e); alert('저장 오류: ' + e); }
+};
+view.onclick = function () { if (document.body.className === 'full') setFull(false); };
+
+if (BAKED) {
+  setCfg(BAKED);
+  log('저장된 설정 적용: ' + BAKED.ip);
+  if (BAKED.autostart) {
+    document.body.className = 'full';   // 패널 숨김 (화면 터치 시 복귀)
+    setTimeout(start, 300);
+  }
+} else {
+  load();
+  log('준비됨. ① 검색 또는 ② IP 직접 입력 후 시작');
+}
+</script>
+
+
+</body></html>
