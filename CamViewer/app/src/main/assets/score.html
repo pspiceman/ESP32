@@ -1293,7 +1293,8 @@ const NATIVE={on:false,state:'',info:'',lastRect:'',
  status(){return this.info||(this.state==='playing'?'재생 중':this.state==='error'?'연결 오류':'앱 RTSP 연결 중')}
 };
 window.__camNative=d=>{if(!d)return;NATIVE.state=d.state||NATIVE.state;
- if(d.w){NATIVE.info=`앱 RTSP · ${d.w}×${d.h} · ${d.fps|0}fps`;VID.setSrcSize(d.w,d.h)}
+ if(d.w){NATIVE.info=`앱 RTSP · ${d.w}×${d.h} · ${d.fps|0}fps · 지연 ${d.lag|0}ms`+((d.drop|0)?` · 끊김 ${d.drop}프레임`:'');VID.setSrcSize(d.w,d.h)}
+ if(d.msg&&d.state==='connecting')NATIVE.info=d.msg;
  if(d.state==='playing'){if(VID.err){VID.err=''}document.documentElement.classList.add('natplay')}
  if(d.state==='error'){VID.err='RTSP 연결 실패 · '+(d.msg||'주소/네트워크 확인');document.documentElement.classList.remove('natplay')}
  VID.status();const e=$('#aVidSt');if(e)e.textContent=vidStText()};

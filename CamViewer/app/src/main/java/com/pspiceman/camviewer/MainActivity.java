@@ -37,6 +37,7 @@ import androidx.annotation.OptIn;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
+import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
 import androidx.media3.common.VideoSize;
 import androidx.media3.common.util.UnstableApi;
@@ -70,7 +71,7 @@ public class MainActivity extends AppCompatActivity {
 
     private String rtspUrl = null;      // 현재 재생 주소 (null = 정지)
     private boolean rtspTcp = true;
-    private int lastFrames = 0, fps = 0, vw = 0, vh = 0;
+    private int lastFrames = 0, fps = 0, vw = 0, vh = 0, lagMs = 0, dropped = 0, lastDropped = 0;
     private PermissionRequest pendingPerm;
     private int backCount = 0;
     private long backTime = 0;
@@ -220,7 +221,7 @@ public class MainActivity extends AppCompatActivity {
         if (rtspUrl == null || rtspUrl.isEmpty()) return;
 
         DefaultLoadControl lc = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(500, 2000, 100, 200)   // 실시간용 최소 버퍼
+                .setBufferDurationsMs(300, 1000, 100, 100)   // 실시간용 최소 버퍼 (앞서 쌓아두지 않음)
                 .build();
         player = new ExoPlayer.Builder(this).setLoadControl(lc).build();
         playerView.setPlayer(player);
@@ -259,7 +260,7 @@ public class MainActivity extends AppCompatActivity {
     private void releasePlayer() {
         if (player != null) { player.release(); player = null; }
         playerView.setPlayer(null);
-        lastFrames = 0; fps = 0;
+        lastFrames = 0; fps = 0; lagMs = 0; dropped = 0; lastDropped = 0;
     }
 
     private final Runnable reconnect = this::startPlayer;
@@ -279,16 +280,38 @@ public class MainActivity extends AppCompatActivity {
                     c.ensureUpdated();
                     fps = Math.max(0, c.renderedOutputBufferCount - lastFrames);
                     lastFrames = c.renderedOutputBufferCount;
+                    dropped = Math.max(0, c.droppedBufferCount - lastDropped);
+                    lastDropped = c.droppedBufferCount;
                 }
-                if (++n % 2 == 0 && player.getPlaybackState() == Player.STATE_READY) notifyJs("playing", null);
+                liveCatchUp();
+                if (player != null && ++n % 2 == 0 && player.getPlaybackState() == Player.STATE_READY) notifyJs("playing", null);
             }
             ui.postDelayed(this, 1000);
         }
     };
 
+    /**
+     * 실시간 지연 따라잡기.
+     * 받아둔 영상(버퍼)이 재생 위치보다 앞서 쌓이면 = 화면이 실제보다 늦음.
+     *  - 0.25초 이상: 1.1배속, 0.5초 이상: 1.3배속으로 살짝 빨리 돌려서 따라잡음 (눈에 거의 안 띔)
+     *  - 2.5초 이상: 따라잡기 불가 → 즉시 재연결해서 최신 화면으로 점프
+     */
+    private void liveCatchUp() {
+        if (player == null || player.getPlaybackState() != Player.STATE_READY) { lagMs = 0; return; }
+        long lag = player.getBufferedPosition() - player.getCurrentPosition();
+        lagMs = (int) Math.max(0, lag);
+        if (lag > 2500) {
+            notifyJs("connecting", "지연 누적 → 재연결");
+            startPlayer();
+            return;
+        }
+        float sp = lag > 500 ? 1.3f : lag > 250 ? 1.1f : 1f;
+        if (player.getPlaybackParameters().speed != sp) player.setPlaybackParameters(new PlaybackParameters(sp));
+    }
+
     private void notifyJs(String state, String msg) {
         String js = "window.__camNative&&window.__camNative({state:'" + state + "',w:" + vw + ",h:" + vh
-                + ",fps:" + fps + (msg != null ? ",msg:" + jsStr(msg) : "") + "})";
+                + ",fps:" + fps + ",lag:" + lagMs + ",drop:" + dropped + (msg != null ? ",msg:" + jsStr(msg) : "") + "})";
         web.post(() -> web.evaluateJavascript(js, null));
     }
 
