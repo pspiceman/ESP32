@@ -40,15 +40,15 @@
  alert('✅ "'+n+'" 인식기 설정을 마쳤습니다.\n\n크롬 메뉴(⋮) → 홈 화면에 추가 로 앱처럼 설치해 두세요.');
 })();
 </script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Q24 입장 등록</title>
-<link rel="manifest" href="./tablet.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>Q24 인식기</title>
+<link rel="manifest" href="./checkin.webmanifest">
 <meta name="theme-color" content="#15333e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="인식기">
+<meta name="apple-mobile-web-app-title" content="Q24 인식기">
 <script src="./pwa.js" defer></script>
-<link rel="icon" type="image/png" href="./tablet-192.png">
-<link rel="apple-touch-icon" href="./tablet-192.png"><meta name="application-name" content="인식기">
+<link rel="icon" type="image/png" href="./icons/checkin-192.png">
+<link rel="apple-touch-icon" href="./icons/checkin-192.png"><meta name="application-name" content="Q24 인식기">
 <style>
 :root{--ink:#17313b;--muted:#64777d;--green:#087f70;--line:#d9e5e3;--bg:#f2f6f5;--hdr:64px}
 *{box-sizing:border-box}
@@ -250,6 +250,7 @@ dialog.regFull form{display:flex;flex-direction:column;width:100%;height:100%;mi
 @media (orientation:portrait){.stepNum{grid-template-columns:1fr;grid-template-rows:auto 1fr}.regTop{flex-wrap:wrap}.regTop .steps{order:3;flex-basis:100%}}
 .verBadge{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 10px;border-radius:12px;background:#e8402f;color:#fff;font-size:15px;font-weight:800;letter-spacing:.5px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#15333e;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.nvNext.ready{animation:e3pulse 1.2s ease-in-out infinite;box-shadow:0 0 0 4px #ffd54a!important}
 .pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pinPad button{min-height:56px;font-size:22px}
 @media (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) auto}.side{flex-direction:row;flex-wrap:wrap;align-items:stretch}.side .result{flex:1 1 60%}.bellWrap{flex:0 0 auto}.bell{width:180px;height:180px}.pickCard{flex-basis:100%}.side .quick{flex-basis:100%}.spBody{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
 @media (max-height:560px){:root{--hdr:54px}.brand img{height:42px}.ticker{flex:1;align-self:stretch;position:relative;overflow:hidden;min-width:120px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -290,7 +291,7 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
 .e3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:clamp(110px,19vh,160px);border-radius:22px;border-width:3px;padding:8px 6px;font-size:clamp(30px,5vh,44px);line-height:1.1;box-shadow:0 4px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.08)}
 .e3 span{font-size:clamp(20px,3.4vh,28px);font-weight:900;line-height:1.25;word-break:keep-all;text-align:center}
 .e3:active:not(:disabled){transform:translateY(2px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.12)}
-.e3Pin{background:#e7f1fb;border-color:#5b95c8;color:#164a78}.e3Face{background:#e9f7f1;border-color:#3e9d7a;color:#0b5b45}.e3New{background:#fff4dc;border-color:#e0a040;color:#7a4b00}
+.e3Pin{background:#e7f1fb;border-color:#5b95c8;color:#164a78}.e3Face{background:#e9f7f1;border-color:#3e9d7a;color:#0b5b45}.e3New{background:#fff4dc;border-color:#e0a040;color:#7a4b00}.e3Re{background:#eef0fb;border-color:#7c86c9;color:#2f3a86}
 .side.phone .entry3,.side.picking .entry3{display:none!important}
 /* v2.11 톡 버튼 없앰 → [안면인식 입장]이 같은 동작 · 세 버튼 세로로 크게 */
 .bellWrap{display:none!important}
@@ -303,7 +304,10 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
 @keyframes e3pulse{50%{box-shadow:0 0 0 8px rgba(62,157,122,.25)}}
 .e3:disabled{opacity:.6}
 .e3 span b{font:inherit}
-.side.sess .e3Pin,.side.sess .e3New{display:none}.side.sess .e3Face{flex:0 0 auto;min-height:clamp(96px,15vh,170px);background:#fff;border-color:#c9d2dc;color:#334155;animation:none}
+.side.sess .e3Pin,.side.sess .e3New,.side.sess .e3Re{display:none}
+.side .result:has(#resultName:empty):has(#resultId:empty):has(#phaseBar[hidden]){display:none}
+.e3Re{flex:.6 1 0!important;min-height:clamp(70px,10vh,130px)!important}.e3Re .ic{font-size:clamp(36px,7vh,70px)!important}.e3Re span{font-size:clamp(22px,4vh,38px)!important}
+#refDlg{width:min(560px,94vw)}#refDlg h2{margin:0 0 6px}#refShow{font:900 34px/1.2 system-ui,sans-serif;text-align:center;letter-spacing:6px;min-height:46px;margin:8px 0}#refList{display:grid;gap:8px;margin-top:8px}#refList button{min-height:58px;font-size:21px;font-weight:800}.side.sess .e3Face{flex:0 0 auto;min-height:clamp(96px,15vh,170px);background:#fff;border-color:#c9d2dc;color:#334155;animation:none}
 @media (orientation:portrait){main{grid-template-columns:1fr!important}.entry3{flex:1 1 100%;align-self:flex-start}.e3{min-height:clamp(90px,11vh,170px)}.entry3{flex:1 1 100%!important}.side .result{flex:1 1 100%!important}.bellWrap{flex:1 1 100%;padding:0}.bellWrap .bell{top:0!important;margin:10px auto!important}}
 /* ===== 신규 등록: 닉네임 칸 + 취소·다음 ===== */
 .nameRow{display:flex;gap:10px;align-items:stretch}.nameRow .bigInput{flex:0 1 auto;width:min(11.5em,100%);margin:0}
@@ -330,7 +334,7 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
  <button id="openSettings" class="gear" type="button" aria-label="설정 열기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.3.4.5.4h4c.2 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div></header>
 <main>
 <div class="camCol">
- <div class="camera" id="cameraBox"><video id="video" autoplay playsinline muted></video><canvas id="overlayCanvas"></canvas>
+ <div class="camera" id="cameraBox"><video id="video" autoplay playsinline muted disablepictureinpicture></video><canvas id="overlayCanvas"></canvas>
   <div class="overlay" id="placeholder"><div class="oval"></div><span id="phText">카메라를 준비하고 있습니다…</span><div><button id="camBtn" class="camBtn" type="button" hidden>📷 카메라 켜기</button></div></div>
   <div class="welcome" id="welcome" hidden><strong id="welcomeText"></strong><span id="welcomeSub"></span><button id="notMe" type="button" hidden style="margin-top:10px;min-height:40px;background:#fff;color:#7a2e1f;border:0">제가 아니에요</button></div>
   <div id="inapp" class="status error inapp" hidden><span id="inappText"></span><div class="row" style="margin-top:10px"><button id="openExternal" class="primary" type="button">Chrome / Safari로 열기</button><button id="copyUrl" type="button">주소 복사</button></div></div>
@@ -338,8 +342,8 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
  <div id="status" class="status" role="status" aria-live="polite">카메라를 자동으로 시작합니다. 권한 요청이 뜨면 허용해 주세요.</div>
 </div>
 <div class="side">
- <div class="result" aria-live="polite"><strong id="resultName">입장하시려면 선택해 주세요</strong><p id="resultId"></p><div class="phase" id="phaseBar" hidden></div></div>
- <div class="entry3" id="entry3"><button type="button" class="e3 e3Pin" id="btnPin2"><i class="ic" aria-hidden="true">🔢</i><span>전화번호 뒷자리로 입장</span></button><button type="button" class="e3 e3Face" id="btnFace"><i class="ic" aria-hidden="true" id="faceIc">🙂</i><span><b id="faceLab">안면인식 입장</b><small id="faceSub"></small></span></button><button type="button" class="e3 e3New" id="btnNew2"><i class="ic" aria-hidden="true">🙋</i><span>신규 등록할게요</span></button></div>
+ <div class="result" aria-live="polite"><strong id="resultName"></strong><p id="resultId"></p><div class="phase" id="phaseBar" hidden></div></div>
+ <div class="entry3" id="entry3"><button type="button" class="e3 e3Pin" id="btnPin2"><i class="ic" aria-hidden="true">🔢</i><span>전화번호 뒷자리로 입장</span></button><button type="button" class="e3 e3Face" id="btnFace"><i class="ic" aria-hidden="true" id="faceIc">🙂</i><span><b id="faceLab">안면인식 입장</b><small id="faceSub"></small></span></button><button type="button" class="e3 e3Re" id="btnReface"><i class="ic" aria-hidden="true">🔄</i><span>안면 재인식<small>얼굴이 잘 안 될 때 · 번호 확인 후 다시 등록</small></span></button><button type="button" class="e3 e3New" id="btnNew2"><i class="ic" aria-hidden="true">🙋</i><span>신규 등록할게요</span></button></div>
  <section class="card pickCard" id="pickCard" hidden>
   <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="pickTitle">혹시 이분이신가요?</h2><button id="pickCancel" type="button">취소</button></div>
   <p class="hint" id="pickHint" style="margin:6px 0 10px">얼굴이 비슷한 분이 있습니다. 본인 이름을 눌러 주세요.</p>
@@ -360,7 +364,7 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
 
 <!-- ---------- 설정 페이지 (⚙) ---------- -->
 <section id="settingsPage" hidden aria-label="설정">
- <header><div class="brand"><h1>⚙ 설정 <span class="verBadge" id="verBadge">v2.12</span></h1></div><div class="hdrRight"><button id="closeSettings" class="primary" type="button">닫고 입장 화면으로</button></div></header>
+ <header><div class="brand"><h1>⚙ 설정 <span class="verBadge" id="verBadge">v2.23</span></h1></div><div class="hdrRight"><button id="closeSettings" class="primary" type="button">닫고 입장 화면으로</button></div></header>
  <div class="spBody">
   <section class="card"><h2>카메라</h2>
    <div class="row"><button id="restart" type="button">카메라 재시작</button><select id="facing" aria-label="카메라 방향"><option value="user">전면 카메라</option><option value="environment">후면 카메라</option></select></div>
@@ -414,7 +418,18 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
    </div>
    <div class="row" style="margin-top:10px"><button id="rmSave" class="primary" type="button">저장하고 연결</button><button id="rmSync" type="button">지금 다시 보내기</button><span id="rmStatus" class="hint">원격 관리 꺼짐</span></div>
    <p class="hint" id="mwStatus" style="margin:6px 0 0">회원 웹: 원격 연결 후 표시</p>
-   <p class="hint">관리자 웹: <b id="rmAdminUrl">Face_Checkin_Tablet_admin.html</b> · 같은 <b>브로커 · 매장 코드 · 암호 키</b>를 넣으면 입실 현황을 보고 결제 확인 후 퇴실을 처리할 수 있습니다. 퍼블릭 브로커는 누구나 접속할 수 있으므로 회원 정보는 암호 키로 <b>AES-GCM 암호화</b>해서 보냅니다(얼굴 특징값은 보내지 않음). 암호 키를 비우면 암호화 없이 전송되니 꼭 설정하세요.</p>
+   <p class="hint">관리자 웹: <b id="rmAdminUrl">owner.html</b> · 같은 <b>브로커 · 매장 코드 · 암호 키</b>를 넣으면 입실 현황을 보고 결제 확인 후 퇴실을 처리할 수 있습니다. 퍼블릭 브로커는 누구나 접속할 수 있으므로 회원 정보는 암호 키로 <b>AES-GCM 암호화</b>해서 보냅니다(얼굴 특징값은 보내지 않음). 암호 키를 비우면 암호화 없이 전송되니 꼭 설정하세요.</p>
+  </section>
+  <section class="card wide" id="hqCard"><h2>🏢 본사 연결 (Q24 본사 PC)</h2>
+   <div class="settings">
+    <label for="hqOn">본사 연결 사용</label><input id="hqOn" type="checkbox">
+    <label for="hqStore">매장번호 (본사 발급)</label><input id="hqStore" placeholder="예: Q24-0001" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <label for="hqCode">본사 코드</label><input id="hqCode" placeholder="본사에서 알려 준 코드" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="hqPass">본사 비밀번호</label><input autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore class="secret" id="hqPass" type="text">
+   </div>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button id="hqSave" class="primary" type="button">저장하고 연결</button><button id="hqPing" type="button">본사 응답 확인</button><button id="hqDev" type="button">이 인식기 본사 등록</button><button id="hqSync" type="button">기존 회원 본사와 맞추기</button></div>
+   <p class="hint" id="hqStatus" style="font-weight:700">본사 연결 꺼짐</p>
+   <p class="hint">켜 두면 <b>신규 등록마다 본사 PC에서 전국 회원을 확인</b>하고 회원번호를 받습니다. 다른 매장 회원이면 "등록회원입니다"로 알리고 그 번호에 연결합니다. 본사 PC가 꺼져 있으면 <b>신규 등록만</b> 멈추고, 기존 회원 입장은 그대로 됩니다. 끄면 예전처럼 이 기기에서만 번호를 정합니다. 어느 경우에도 회원 자료는 지우지 않습니다.</p>
   </section>
   <section class="card wide"><h2>신규 등록 입력 항목</h2>
    <div class="row" style="align-items:center;margin-top:6px"><label for="hiSel" style="font-weight:700">핸디 입력</label>
@@ -444,6 +459,11 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
    <div class="row" style="margin:0 0 12px"><input id="memberSearch" placeholder="이름 · 회원번호 · 전화번호 검색" style="flex:1;margin:0"><button id="clearAll" class="danger" type="button">전체 삭제</button></div>
    <div id="members"></div>
    <p class="hint">회원번호는 Q001부터 자동 부여됩니다. <b>재등록 권장</b> 표시는 이전 버전(2.x)에서 등록된 얼굴입니다. <b>정보 수정</b>으로 이름·핸디·전화번호를, <b>얼굴 재등록</b>으로 얼굴을 바꿀 수 있습니다.</p>
+  </section>
+  <section class="card wide"><h2>💾 인식기 전체 백업</h2>
+   <p class="hint" style="margin-top:0">회원(얼굴 데이터 포함)·입실 기록·회원 웹 계정·설정(원격 연결 포함)을 파일 하나로 저장합니다. 기기를 바꾸거나 앱 주소가 바뀌었을 때 [백업 불러오기]로 그대로 옮길 수 있습니다. <b>매장 비밀번호와 회원 정보가 들어 있으니 파일을 남에게 보내지 마세요.</b></p>
+   <div class="row" style="margin:0"><button id="tbExport" type="button" class="primary">💾 백업 파일 저장</button><button id="tbImport" type="button">📂 백업 불러오기</button><input type="file" id="tbFile" accept=".json,application/json" hidden></div>
+   <p class="hint" id="tbLast" style="margin-bottom:0"></p>
   </section>
   <section class="card"><h2>입장 화면 버튼 위치</h2>
    <div class="row"><label for="padB" style="font-weight:500">아래 여백</label><button id="padDown" type="button">▼ 5px 아래로</button><b id="padVal" style="min-width:64px;text-align:center;font-size:20px">15px</b><button id="padUp" type="button">▲ 5px 위로</button><button id="padReset" type="button">기본값</button></div>
@@ -512,6 +532,12 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
  <h2>비슷한 얼굴이 있습니다</h2><p id="simText" style="line-height:1.7"></p>
  <div class="btns"><button type="button" id="simCancel">취소</button><button class="primary" type="button" id="simOk">다른 사람이 맞음 · 등록</button></div>
 </form></dialog>
+<dialog id="refDlg"><form method="dialog" onsubmit="return false">
+ <h2 id="refTitle">안면 재인식</h2><p class="hint" id="refHint" style="margin-top:0"></p>
+ <div id="refShow"></div><div id="refList"></div>
+ <div class="pinPad" id="refPad"></div><p id="refErr" class="err"></p>
+ <div class="btns"><button type="button" id="refCancel">취소</button><button class="primary" type="button" id="refOk">확인</button></div>
+</form></dialog>
 <dialog id="pinDialog"><form method="dialog">
  <h2>설정 비밀번호</h2><p class="hint" style="margin-top:0">관리자 비밀번호를 입력해 주세요. (처음 기본값 0000)</p>
  <input autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore id="pinInput" class="secret bigInput" type="text" inputmode="numeric" readonly style="text-align:center;letter-spacing:8px">
@@ -535,8 +561,9 @@ function showSettings(){
  const g=id=>document.getElementById(id);
  g('settingsPage').hidden=false;g('settingsPage').querySelector('.spBody').scrollTop=0;
  const c=Remote.config();g('rmEnabled').checked=c.enabled;g('rmBroker').value=c.broker;g('rmSite').value=c.site;g('rmPass').value=c.pass;
- g('rmAdminUrl').textContent=new URL('Face_Checkin_Tablet_admin.html',location.href).href;
+ g('rmAdminUrl').textContent=new URL('owner.html',location.href).href;
  try{Ntfy.fill()}catch{}
+ try{hqFill()}catch{}
  try{renderMembers()}catch{}
 }
 async function openSettingsGate(){
@@ -632,10 +659,17 @@ const Remote=(()=>{
    const id=Object.keys(visits.open).find(k=>visits.open[k].key===cmd.key);
    if(id){const v=visits.open[id];undoVisit(id);res={ok:true,visit:v};toast('관리자 입실 취소 · '+(v.nick||v.name)+' 님')}else res={ok:false,reason:'입실 기록 없음'};
   }else if(cmd.type==='sync'){pushState();pushMembers();res={ok:true}}
+  else if(cmd.type==='tbBackup'){
+   if(!db)res={ok:false,reason:'회원 저장소가 아직 열리지 않음'};else if(Date.now()-(cmd.at||0)>180000)res={ok:false,reason:'오래된 요청'};
+   else{const s=JSON.stringify(tbBuild()),CH=20000,n=Math.ceil(s.length/CH),rid=String(cmd.rid||'');
+    for(let i=0;i<n;i++){client.publish(base+'/tbk/'+rid,await seal({rid,i,n,d:s.slice(i*CH,(i+1)*CH)}),{qos:1});if(i%10===9)await new Promise(r=>setTimeout(r,60))}
+    store.set(TB_LAST,String(Date.now()));try{tbLastShow()}catch{}res={ok:true,n,size:s.length,members:members.length};toast('관리자 웹으로 인식기 백업을 보냈습니다 · 회원 '+members.length+'명')}}
+  else if(cmd.type==='suggReply'||cmd.type==='suggDone'){res=window.MG?.suggCmd?window.MG.suggCmd(cmd):{ok:false,reason:'회원 웹 꺼짐'}}
+  else if(cmd.type==='restore'){const v=cmd.visit||{};if(!v.id||!members.some(m=>m.id===v.id))res={ok:false,reason:'등록 회원 아님'};else if(visits.open[v.id])res={ok:false,reason:'이미 입실 중'};else{visits.open[v.id]={...v,restoredAt:Date.now()};saveVisits();renderMembers();renderInCount();event({type:'restore',visit:visits.open[v.id]});res={ok:true,visit:visits.open[v.id]};toast('관리자 입실 되살리기 · '+(v.nick||v.name)+' 님')}}
   else if(cmd.type==='checkin'){   // 🧪 임시: 관리자 강제 입실 (테스트용)
    if(!members.some(m=>m.id===cmd.memberId))res={ok:false,reason:'등록 회원 아님'};
    else if(visits.open[cmd.memberId])res={ok:false,reason:'이미 입실 중'};
-   else{const v=markChecked(cmd.memberId,Date.now(),false,'관리자');res=v?{ok:true,visit:v}:{ok:false,reason:'입실 실패'};if(v)toast('관리자 입실 처리 · '+(v.nick||v.name)+' 님')}
+   else{const v=markChecked(cmd.memberId,Date.now(),false,cmd.via==='현황판'?'현황판':'관리자');res=v?{ok:true,visit:v}:{ok:false,reason:'입실 실패'};if(v)toast((cmd.via==='현황판'?'현황판 입장 · ':'관리자 입실 처리 · ')+(v.nick||v.name)+' 님')}
   }
   else if(cmd.type==='memberEdit'||cmd.type==='memberDelete'||cmd.type==='memberPhoto'){   // 관리자 웹 회원 관리
    res=await window.adminMember?.(cmd)||{ok:false,reason:'인식기 준비 중'};
@@ -648,6 +682,7 @@ const Remote=(()=>{
    if(!v)res={ok:false,reason:'입실 기록 없음'};
    else{if(!v.outReq){v.outReq=Date.now();delete v.rest;delete v.restAt;saveVisits();renderMembers();Ntfy.outRequest(v,cmd.by||'현황판');toast((v.nick||v.name)+' 님 퇴실 ('+(cmd.by||'현황판')+') · 관리자 정산 대기',5000)}res={ok:true,visit:v}}
   }
+  else if(cmd.type==='webPwReset'){res=window.MG?.pwReset?await window.MG.pwReset(cmd.memberId):{ok:false,reason:'회원 웹 꺼짐'};if(res.ok)toast('회원 웹 비밀번호를 휴대폰 뒷 4자리로 되돌렸습니다.')}
   else if(cmd.type==='webReset'){res=window.MG?.reset(cmd.memberId)?{ok:true}:{ok:false,reason:'회원 웹 계정 없음'};if(res.ok)toast('회원 웹 계정을 초기화했습니다.')}
   if(cmd.cid){done.push(cmd.cid);done=done.slice(-200);try{localStorage.setItem(DONE_KEY,JSON.stringify(done))}catch{}}
   clear();pub('event',{type:'ack',cid:cmd.cid||'',cmd:cmd.type,...res,eid:visitKey()});pushState();
@@ -764,7 +799,7 @@ const Ntfy=(()=>{
 <script>
 'use strict';
 const $=id=>document.getElementById(id),video=$('video'),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const VERSION='2.12',PIPE='v3-align150',VISIT_KEY='q24Visits',PIN_KEY='q24SettingsPin',REMOTE_KEY='q24Remote';
+const VERSION='2.23',PIPE='v3-align150',VISIT_KEY='q24Visits',PIN_KEY='q24SettingsPin',REMOTE_KEY='q24Remote';
 const LIB='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
 const MODEL_URL='https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
 /* 표준 영역 · 품질 (얼굴 폭 ÷ 영상 짧은 변) */
@@ -809,10 +844,19 @@ function checkedAt(id){return visits.open[id]?.inAt||0}
 function visitKey(){return 'V'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 /* 닉네임/이름: 매장에서 쓰는 이름 (없으면 등록 이름) · m.name 은 관리자 웹에서 관리하는 실제 이름 */
 function dn(m){return String(m?.nick||'').trim()||String(m?.name||'')}
-function memberInfo(m){const H=handiOf(m);return{id:m.id,name:m.name,realName:m.realName??null,nick:dn(m),game:m.game||'',handi:m.handi??'',handi3:H.h3,handi4:H.h4,phone:m.phone||'',faceless:!!m.noFace}}
+function memberInfo(m){const H=handiOf(m);return{id:m.id,name:m.name,realName:m.realName??null,nick:dn(m),game:m.game||'',handi:m.handi??'',handi3:H.h3,handi4:H.h4,phone:m.phone||'',faceless:!!m.noFace,hq:m.hq||''}}
 /* via: 얼굴 · 번호(휴대폰 뒷자리) · 사진등록(얼굴 인식 없이 신규 등록) */
+function dayCutH(){try{const o=JSON.parse(store.get('q24Mcfg')||'null');const h=Number(o?.dayCut);return h>=0&&h<=12?h:6}catch{return 6}}
+function bizDay(t){return dayStart(t-dayCutH()*3600e3)}
 function markChecked(id,t,isNew=false,via='얼굴'){
  const m=members.find(x=>x.id===id);if(!m)return null;
+ if(!isNew){let i=-1;for(let k=visits.closed.length-1;k>=0;k--){const c=visits.closed[k];if(c.id===id&&bizDay(c.outAt)===bizDay(t)&&c.outAt<=t){i=k;break}}
+  if(i>=0){const c=visits.closed.splice(i,1)[0];const v={...c,...memberInfo(m),via,reIn:(c.reIn||0)+1,away:(c.away||0)+Math.max(0,t-c.outAt),reAt:t};
+   for(const k of ['outAt','method','amount','memo','by','outReq','rest','restAt','unpaid'])delete v[k];
+   visits.open[id]=v;saveVisits();renderMembers();renderInCount();
+   Remote.event({type:'checkin',visit:v,reopen:true});Remote.pushState();
+   try{Ntfy.notify('checkin',v)}catch(e){console.warn('ntfy',e)}
+   return v}}
  const v={key:visitKey(),...memberInfo(m),inAt:t,isNew,via};
  visits.open[id]=v;saveVisits();renderMembers();renderInCount();
  Remote.event({type:isNew?'register':'checkin',visit:v});Remote.pushState();
@@ -906,7 +950,7 @@ $('voiceEnabled').onchange=()=>{if(!$('voiceEnabled').checked)window.speechSynth
 
 /* ---------- 화면 표시 ---------- */
 function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error)}
-function showIdle(){$('resultName').textContent='입장하시려면 선택해 주세요';$('resultId').replaceChildren()}
+function showIdle(){$('resultName').textContent='';$('resultId').replaceChildren()}
 function showResult(title,detail){$('resultName').textContent=title;$('resultId').textContent=detail}
 function clearMetrics(){for(const id of ['faceCount','faceSize','frontal','distance','gap','latency','lastAnalysis','light'])$(id).textContent='—';$('streakCount').textContent='0 / '+VERIFY_FRAMES}
 function avatarColor(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return 'hsl('+h+' 45% 42%)'}
@@ -1005,6 +1049,35 @@ function drawOverlay(faces){
 }
 window.addEventListener('resize',()=>drawOverlay(lastDraw));
 
+/* ---------- 인식기 전체 백업 · 복원 ----------
+ type 'q24-checkin-backup' v1 · members(IndexedDB 전체, 얼굴 포함) · ls(이 앱이 쓰는 localStorage 전부) */
+const TB_LAST='q24CheckinLastBk';
+const tbKeys=()=>Object.keys(localStorage).filter(k=>!/^q24Admin|^cue24\.|^q24Board|^q24Mem/.test(k)&&k!==TB_LAST);
+function tbLastShow(){const t=+store.get(TB_LAST)||0;$('tbLast').textContent=t?'마지막 백업: '+new Date(t).toLocaleString('ko-KR')+' · 회원 '+members.length+'명':'⚠ 아직 이 기기에서 백업한 적이 없습니다 · 회원 '+members.length+'명'}
+function tbBuild(){
+ const ls={};for(const k of tbKeys())ls[k]=localStorage.getItem(k);
+ let site='';try{site=JSON.parse(localStorage.getItem(REMOTE_KEY)||'{}').site||''}catch{}
+ return{type:'q24-checkin-backup',v:1,appVer:VERSION,at:Date.now(),atText:new Date().toLocaleString('ko-KR'),site,counts:{members:members.length,open:Object.keys(visits.open||{}).length},members,ls};
+}
+$('tbExport').onclick=()=>{
+ if(!db){toast('회원 저장소가 아직 열리지 않았습니다.');return}
+ const o=tbBuild(),site=o.site;
+ const d=new Date(),ts=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='Q24_인식기백업_'+(site||'매장').replace(/[\\/:*?"<>|\s]+/g,'_')+'_'+ts+'.json';document.body.append(a);a.click();a.remove();
+ store.set(TB_LAST,String(Date.now()));tbLastShow();toast('인식기 백업 파일을 저장했습니다 · 회원 '+members.length+'명');
+};
+$('tbImport').onclick=()=>$('tbFile').click();
+$('tbFile').onchange=async()=>{const f=$('tbFile').files[0];$('tbFile').value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(o.type!=='q24-checkin-backup'||!Array.isArray(o.members))throw Error('Q24 인식기 백업 파일이 아닙니다');
+  if(!db)throw Error('회원 저장소가 열리지 않았습니다');
+  const have=new Set(members.map(m=>m.id)),dup=o.members.filter(m=>have.has(m.id)).length;
+  if(!confirm('인식기 백업: 매장 코드 '+(o.site||'?')+' · '+(o.atText||'')+'\n회원 '+o.members.length+'명'+(dup?' (이 기기에 같은 회원번호 '+dup+'명 → 백업 내용으로 덮어씀)':'')+'\n\n회원을 불러올까요?'))return;
+  await writeDB(st=>{for(const m of o.members)st.put(m)});
+  const setLs=o.ls&&confirm('설정(원격 연결·매장 코드·비밀번호·회원 웹 계정·입실 기록 등)도 백업 내용으로 바꿀까요?\n이 기기를 새로 설치했다면 [확인]을 누르세요.');
+  if(setLs)for(const k in o.ls)try{localStorage.setItem(k,o.ls[k])}catch{}
+  else{const mx=o.members.reduce((a,m)=>{const x=/^Q(\d+)$/.exec(m.id||'');return x?Math.max(a,+x[1]):a},0);if(mx+1>(+store.get(NEXT_KEY)||1))store.set(NEXT_KEY,String(mx+1))}
+  toast('불러왔습니다. 다시 엽니다…');setTimeout(()=>location.reload(),900);
+ }catch(e){toast('불러오기 실패: '+e.message)}};
 /* ---------- 저장소 ---------- */
 async function initDB(){
  try{
@@ -1012,7 +1085,7 @@ async function initDB(){
   members=await new Promise((resolve,reject)=>{const r=db.transaction('members').objectStore('members').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
   for(const m of members)ensureTemplate(m);
   db.onversionchange=()=>{db.close();db=null;$('storage').textContent='다른 창에서 변경됨 · 새로고침 필요';controls()};
-  $('storage').textContent='이 기기에 저장됨 · IndexedDB';renderMembers();
+  $('storage').textContent='이 기기에 저장됨 · IndexedDB';renderMembers();try{tbLastShow()}catch{}
  }catch(e){db=null;$('storage').textContent='사용 불가: '+e.message;status('회원 저장소를 열 수 없습니다. 시크릿 창이 아닌 일반 Chrome 창에서 실행해 주세요.',true);controls()}
 }
 function writeDB(action){return new Promise((resolve,reject)=>{const tx=db.transaction('members','readwrite');action(tx.objectStore('members'));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('저장 오류'));tx.onabort=()=>reject(tx.error||Error('저장 취소'))})}
@@ -1533,7 +1606,35 @@ function startPinEntry(){
  showPhone([],'휴대폰 번호 마지막 4자리를 눌러 주세요. 같은 번호가 여러 명이면 이름을 고릅니다.',true);
 }
 $('btnNew').onclick=()=>startNewcomer();
-$('btnNew2').onclick=()=>$('btnNew').click();$('btnPin2').onclick=()=>$('btnPin').click();
+$('btnNew2').onclick=()=>$('btnNew').click();
+/* 안면 재인식: 휴대폰 뒷자리 4자리 → (겹치면 닉네임 고르기) → 010 다음 8자리 확인 → 얼굴 다시 등록 · 업주 웹에 기록 */
+const RF={step:0,v:'',cand:[],m:null,tries:0};
+function rfRender(){
+ const s=RF.step;$('refErr').textContent='';
+ $('refTitle').textContent=s===2?'본인 확인 · '+dn(RF.m)+' 님':'안면 재인식';
+ $('refHint').textContent=s===0?'휴대폰 번호 뒷자리 4자리를 눌러 주세요.':s===1?'본인 닉네임을 눌러 주세요.':'본인 확인을 위해 휴대폰 번호 010 다음 8자리를 모두 눌러 주세요.';
+ $('refShow').hidden=s===1;$('refPad').hidden=s===1;$('refOk').hidden=s===1;
+ $('refShow').textContent=s===2?'010-'+RF.v.slice(0,4)+(RF.v.length>4?'-'+RF.v.slice(4):''):RF.v.replace(/./g,'●').padEnd(4,'○');
+ $('refList').replaceChildren(...(s===1?RF.cand.map(m=>{const b=document.createElement('button');b.type='button';b.textContent=dn(m);b.onclick=()=>{RF.m=m;RF.step=2;RF.v='';rfRender()};return b}):[]));
+}
+function openReface(){
+ if(session){toast('진행 중인 확인을 먼저 끝내 주세요.');return}
+ if(!ready||!stream||!db){toast('카메라와 얼굴 모델이 준비된 뒤 할 수 있습니다.');return}
+ Object.assign(RF,{step:0,v:'',cand:[],m:null,tries:0});
+ const pad=$('refPad');if(!pad.children.length)for(const k of ['1','2','3','4','5','6','7','8','9','지움','0','←']){const b=document.createElement('button');b.type='button';b.textContent=k;
+  b.onclick=()=>{const max=RF.step===2?8:4;if(k==='지움')RF.v='';else if(k==='←')RF.v=RF.v.slice(0,-1);else if(RF.v.length<max)RF.v+=k;rfRender()};pad.append(b)}
+ rfRender();$('refDlg').showModal();speak('휴대폰 번호 뒷자리 네 자리를 눌러 주세요.','reface',0);
+}
+$('btnReface').onclick=openReface;$('refCancel').onclick=()=>$('refDlg').close();
+$('refOk').onclick=()=>{
+ if(RF.step===0){if(RF.v.length!==4){$('refErr').textContent='4자리를 눌러 주세요.';return}
+  RF.cand=members.filter(m=>String(m.phone||'').replace(/\D/g,'').slice(-4)===RF.v);
+  if(!RF.cand.length){$('refErr').textContent='이 번호로 등록된 회원이 없습니다. 처음 오셨으면 [신규 등록할게요]를 눌러 주세요.';RF.v='';$('refShow').textContent='○○○○';return}
+  if(RF.cand.length===1){RF.m=RF.cand[0];RF.step=2}else RF.step=1;RF.v='';rfRender();return}
+ if(RF.step===2){if(RF.v.length!==8){$('refErr').textContent='010 다음 8자리를 모두 눌러 주세요. (지금 '+RF.v.length+'자리)';return}
+  if(String(RF.m.phone||'').replace(/\D/g,'')!=='010'+RF.v){RF.tries++;RF.v='';rfRender();$('refErr').textContent='번호가 일치하지 않습니다.'+(RF.tries>=3?' 관리자에게 문의해 주세요.':'');if(RF.tries>=3)setTimeout(()=>$('refDlg').close(),2500);return}
+  const m=RF.m;$('refDlg').close();window._refaceBy='번호 확인';openRegister(m,null,'face');}
+};$('btnPin2').onclick=()=>$('btnPin').click();
 $('btnFace').onclick=()=>{if(!$('bell').disabled)$('bell').click()};   // 진행 중이면 누르면 취소
 $('btnPin').onclick=()=>startPinEntry();
 
@@ -1676,7 +1777,7 @@ async function adapt(m,q,d,o,opt={}){
 
 /* ---------- 신규 등록 · 얼굴 재등록 (정면·좌·우·정면 13장) ---------- */
 let regTarget=null;
-let regSamples=null,regMode='new',regStep=0,regIdleAt=0,regMerge=null,hiConfirm='';
+let regHqId='',regSamples=null,regMode='new',regStep=0,regIdleAt=0,regMerge=null,hiConfirm='';
 const REG={h3:'',h4:'',phone:'',skip3:false,skip4:false,active:'h3'};
 const FIELDS={
  h3:{max:3,chips:[],skipKey:'skip3',next:'h4',label:'3구 핸디',ask:'3구 핸디 점수를 넣어 주세요'},
@@ -1700,7 +1801,7 @@ function numKey(k){
  let v=REG[f];if(f==='phone'&&!v.startsWith('010'))v='010';
  if(k==='지움')v=f==='phone'?'010':'';else if(k==='←'){v=v.slice(0,-1);if(f==='phone'&&v.length<3)v='010'}else if(v.length<F.max){if(f!=='phone'&&v==='0')v='';v+=k}
  REG[f]=v;if(F.skipKey&&v)REG[F.skipKey]=false;hiConfirm='';renderNum();
- if(f==='phone'&&regStep===2&&v.length===11){clearTimeout(numKey.t);numKey.t=setTimeout(()=>{if(regStep===2&&REG.phone.length===11&&$('regDialog').open)$('regForm').requestSubmit()},450)}   // 11자리 → 바로 등록
+ if(f==='phone'&&regStep===2){const done=v.length===11;$('regNextN').classList.toggle('ready',done);if(done&&!numKey.said){numKey.said=1;speak('번호를 확인하고 등록 버튼을 눌러 주세요.','regok',0)}if(!done)numKey.said=0}   // 11자리 → [등록]을 눌러야 등록
 }
 function renderNum(){
  for(const f of ['h3','h4','phone']){
@@ -1739,7 +1840,7 @@ function showRegStep(s){
  const last=s==='face'||s===2;
  $('regSave').textContent=last?(regMode==='edit'?'저장 ✓':regMode==='photo'?'등록 완료 ✓':regMode==='face'||!regSamples?'촬영 시작 ▶':'등록 완료 ✓'):'다음 ▶';
  $('regCancel').textContent=s===1||s===2?'◀ 이전':'취소';
- $('regDialog').classList.toggle('stN',s===1||s===2);$('regNextN').textContent=s===2?(regMode==='photo'||regSamples?'등록 완료 ✓':regMode==='edit'?'저장 ✓':'촬영 시작 ▶'):'다음 ▶';
+ $('regDialog').classList.toggle('stN',s===1||s===2);$('regNextN').textContent=s===2?(regMode==='edit'?'저장 ✓':regMode==='photo'||regSamples?'등록 ✓':'등록 (얼굴 촬영) ▶'):'다음 ▶';$('regNextN').classList.toggle('ready',s===2&&REG.phone.length===11);
  if((regMode==='new'||regMode==='photo')&&typeof s==='number')speak(s===0?(regMode==='photo'?'얼굴 인식이 되지 않았습니다. 전화번호 입력으로 등록 가능합니다. 닉네임이나 이름을 입력해 주세요.':'처음 오셨네요. 닉네임을 입력해 주세요.'):s===2?'휴대폰 번호를 눌러 주세요. 공일공 다음 여덟 자리입니다.':(settings.handiIn==='3'?'3구 핸디를 눌러 주세요.':settings.handiIn==='4'?'4구 점수를 눌러 주세요.':'3구 핸디와 4구 점수를 눌러 주세요. 안 치는 종목은 안 쳐요를 눌러 주세요.'),'reg'+s,0);
  if(s===0)setTimeout(()=>{const n=$('regName');n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch{}},120);
 }
@@ -1813,6 +1914,8 @@ $('regForm').onsubmit=async e=>{
  const nn=$('regName').value.trim(),keepReal=regTarget&&regTarget.name&&regTarget.name!==dn(regTarget);
  const info={name:keepReal?regTarget.name:nn,nick:nn,handi3:h3,handi4:h4,game:h3?'3구':'4구',handi:h3||h4,phone:fmtPhone(REG.phone)};   // name=실제 이름(관리자 웹에서 관리) · nick=닉네임/이름
  if(regMode==='edit'){await saveInfo(regTarget,info);return}
+ regHqId='';
+ if((regMode==='new'||regMode==='photo')&&!regMerge&&HQ.configured()){const r=await hqRegisterUi(info);if(!r.ok)return;info.hq=r.hq;regHqId=r.id}
  if(regMerge&&(regMode==='photo'||regMode==='new')){info.name=regMerge.realName||(regMerge.name!==dn(regMerge)?regMerge.name:nn);if(regMerge.realName)info.realName=regMerge.realName}
  if(regMode==='photo'){await savePhotoMember(info,regMerge);regMerge=null;return}
  $('regDialog').close();
@@ -1820,7 +1923,7 @@ $('regForm').onsubmit=async e=>{
  session.mode='enroll';session.member=null;session.until=Date.now()+ENROLL_MS;
  const base=regMode==='face'?{name:dn(regTarget)}:info;
  const mg=regMode==='new'?regMerge:null;regMerge=null;
- session.enroll={...base,id:mg?mg.id:regTarget?regTarget.id:fmtId(nextNum()),existing:regMode==='face'?regTarget:mg,merge:mg?info:null,photo:regPhoto||'',phase:0,count:0,collected:[],sideSign:0,pauseUntil:Date.now()+900,lastAt:0};regPhoto='';
+ session.enroll={...base,id:mg?mg.id:regTarget?regTarget.id:(regHqId||fmtId(nextNum())),existing:regMode==='face'?regTarget:mg,merge:mg?info:null,photo:regPhoto||'',phase:0,count:0,collected:[],sideSign:0,pauseUntil:Date.now()+900,lastAt:0};regPhoto='';
  if(regSamples&&regMode==='new'){session.enroll.collected=regSamples.slice();regSamples=null;finishEnroll();return}
  $('pickCard').hidden=true;renderPhase();
  showResult('등록 촬영 · '+ENROLL_PLAN[0].label,ENROLL_PLAN[0].say);
@@ -1864,8 +1967,9 @@ window.testCreateMember=async function(i){
  if(members.some(m=>dn(m).toLowerCase()===nick.toLowerCase()))return{ok:false,reason:'이미 쓰는 닉네임/이름입니다'};
  if(digits&&digits.length<10)return{ok:false,reason:'휴대폰 번호가 짧습니다'};
  if(digits&&members.some(m=>String(m.phone||'').replace(/\D/g,'')===digits))return{ok:false,reason:'이미 등록된 휴대폰 번호입니다'};
- const now=Date.now(),id=fmtId(nextNum());
- const member={id,name,nick,handi3:h3,handi4:h4,game:h3||!h4?'3구':'4구',handi:h3||h4,phone:digits?fmtPhone(digits):'',descriptors:[],template:null,pipeline:PIPE,noFace:true,photo:'',createdAt:now,madeBy:'관리자(테스트)'};
+ let hqr=null;if(HQ.configured()&&digits.length>=10){hqr=await hqRegister({phone:digits,nick,name});if(!hqr.ok)return{ok:false,reason:hqr.msg}}   // 전화번호 없는 회원(시험 계정 등)은 이 매장에만 등록
+ const now=Date.now(),id=hqr?.id||fmtId(nextNum());
+ const member={id,...(hqr?{hq:hqr.hq}:{}),name,nick,handi3:h3,handi4:h4,game:h3||!h4?'3구':'4구',handi:h3||h4,phone:digits?fmtPhone(digits):'',descriptors:[],template:null,pipeline:PIPE,noFace:true,photo:'',createdAt:now,madeBy:'관리자(테스트)'};
  await writeDB(st=>st.put(member));members.push(member);store.set(NEXT_KEY,String(Number(id.slice(1))+1));
  addLog({mode:'등록',sel:member.name,result:'관리자 웹 테스트 등록',dSel:null,other:null,dOther:null});
  const v=markChecked(id,now,true,'관리자 등록');renderMembers();Remote.pushMembers();try{SF.info()}catch{}
@@ -1882,8 +1986,10 @@ window.webCreateMember=async(info)=>{
  if(members.some(m=>dn(m).toLowerCase()===nick.toLowerCase()))return{ok:false,reason:'이미 쓰는 닉네임입니다. 다른 닉네임을 정해 주세요.'};
  if(digits.length<10)return{ok:false,reason:'휴대폰 번호 전체를 입력해 주세요.'};
  const photo=/^data:image\/(jpeg|webp|png);base64,/.test(info.photo||'')&&String(info.photo).length<400000?info.photo:'';
- const now=Date.now(),id=fmtId(nextNum());
- const member={id,name:nick,nick,handi3:h3,handi4:h4,game:h3||!h4?'3구':'4구',handi:h3||h4,phone:fmtPhone(digits),descriptors:[],template:null,pipeline:PIPE,noFace:true,photo,createdAt:now,madeBy:'회원 웹'};
+ if(HQ.configured()&&members.some(m=>String(m.phone||'').replace(/\D/g,'')===digits))return{ok:false,reason:'이미 이 매장에 등록된 휴대폰 번호입니다. 매장 인식기에서 번호로 입장해 주세요.'};
+ let hqr=null;if(HQ.configured()){hqr=await hqRegister({phone:digits,nick,name:nick});if(!hqr.ok)return{ok:false,reason:hqr.msg}}
+ const now=Date.now(),id=hqr?.id||fmtId(nextNum());
+ const member={id,...(hqr?{hq:hqr.hq}:{}),name:nick,nick,handi3:h3,handi4:h4,game:h3||!h4?'3구':'4구',handi:h3||h4,phone:fmtPhone(digits),descriptors:[],template:null,pipeline:PIPE,noFace:true,photo,createdAt:now,madeBy:'회원 웹'};
  await writeDB(st=>st.put(member));members.push(member);store.set(NEXT_KEY,String(Number(id.slice(1))+1));
  addLog({mode:'등록',sel:member.name,result:'회원 웹 가입 (사진 등록 · 번호 입장)',dSel:null,other:null,dOther:null});
  renderMembers();Remote.pushMembers();try{SF.info()}catch{}
@@ -1894,7 +2000,7 @@ window.webCreateMember=async(info)=>{
 async function savePhotoMember(info,merge){
  mutating=true;controls();
  try{
-  const now=Date.now(),id=merge?merge.id:fmtId(nextNum());
+  const now=Date.now(),id=merge?merge.id:(regHqId||fmtId(nextNum()));regHqId='';
   const member=merge?{...merge,...info,photo:regPhoto||merge.photo||'',updatedAt:now}:{id,...info,descriptors:[],template:null,pipeline:PIPE,noFace:true,photo:regPhoto||'',createdAt:now};
   await writeDB(s=>s.put(member));if(merge){const k=members.findIndex(x=>x.id===id);members[k]=member}else{members.push(member);store.set(NEXT_KEY,String(Number(id.slice(1))+1))}
   $('regDialog').close();regTarget=null;regSamples=null;regPhoto='';
@@ -1966,14 +2072,15 @@ async function saveEnroll(){
   const hp=sfl.length>=3?{sf:sfl,sfTemplate:norm(vmean(sfl))}:{sf:undefined,sfTemplate:undefined};
   const photo=E.photo||snapPhoto();
   const member=E.existing?{...E.existing,...(E.merge||{}),descriptors,template:vmean(descriptors),...hp,pipeline:PIPE,noFace:false,photo:photo||E.existing.photo||'',updatedAt:now,reenrolledAt:now}
-   :{id:E.id,name:E.name,nick:E.nick||'',game:E.game||'',handi:E.handi??'',handi3:E.handi3||'',handi4:E.handi4||'',phone:E.phone||'',descriptors,template:vmean(descriptors),...hp,pipeline:PIPE,photo,createdAt:now};
+   :{id:E.id,...(E.hq?{hq:E.hq}:{}),name:E.name,nick:E.nick||'',game:E.game||'',handi:E.handi??'',handi3:E.handi3||'',handi4:E.handi4||'',phone:E.phone||'',descriptors,template:vmean(descriptors),...hp,pipeline:PIPE,photo,createdAt:now};
   await writeDB(s=>s.put(member));
   const i=members.findIndex(x=>x.id===member.id);if(i>=0)members[i]=member;else members.push(member);
+  regHqId='';
   if(!E.existing){const x=/^Q(\d+)$/.exec(member.id);if(x)store.set(NEXT_KEY,String(Number(x[1])+1))}
   addLog({mode:'등록',sel:member.name,result:E.existing?'재등록':'신규',dSel:null,other:E.near?.m.name??null,dOther:E.near?.d??null});
   endSession();
   if(E.merge){markChecked(member.id,now,true);announce(member,'new');showResult(dn(member)+' 님 입장 확인','기존 회원 정보와 합쳐 얼굴을 등록했습니다 · 회원번호 '+member.id)}
-  else if(E.existing){announce(member,'reenroll');showResult(dn(member)+' 님 얼굴 재등록 완료','이제 [안면인식 입장]으로 확인해 보세요.')}
+  else if(E.existing){try{Remote.event({type:'reface',visit:{...memberInfo(member),via:window._refaceBy||'설정'}})}catch{}window._refaceBy='';announce(member,'reenroll');showResult(dn(member)+' 님 얼굴 재등록 완료','이제 [안면인식 입장]으로 확인해 보세요.')}
   else{markChecked(member.id,now,true);announce(member,'new');showResult(dn(member)+' 님 입장 확인','신규 등록 완료 · 회원번호 '+member.id+' · 입실 '+hhmm(now))}
   renderMembers();Remote.pushMembers();SF.info();
  }catch(err){status('저장 실패: '+err.message,true);endSession()}
@@ -2012,10 +2119,11 @@ async function requestWakeLock(){
  catch(e){$('wake').textContent='요청 실패: '+e.message}finally{wakeRequesting=false}
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){window.speechSynthesis?.cancel();if(stream||starting)stopCamera('화면을 벗어나 카메라를 일시 중지했습니다.')}
+ if(document.hidden){try{if(document.pictureInPictureElement)document.exitPictureInPicture()}catch{}window.speechSynthesis?.cancel();if(stream||starting)stopCamera('화면을 벗어나 카메라를 일시 중지했습니다.')}
  else{nextRetryAt=0;startCamera();requestWakeLock()}
 });
-window.addEventListener('pagehide',()=>stopCamera());
+window.addEventListener('pagehide',()=>{try{if(document.pictureInPictureElement)document.exitPictureInPicture()}catch{}stopCamera()});
+try{$('video').disablePictureInPicture=true}catch{}
 setInterval(()=>{
  if(document.hidden)return;
  rollDay();
@@ -2076,9 +2184,9 @@ const Updater=(()=>{
   setTimeout(()=>{const u=new URL(location.href);u.searchParams.delete('chk');u.searchParams.set('v',(v||'r')+'-'+Date.now().toString(36));location.replace(u.href)},500);
  }
  // 예전에 등록된 서비스워커(오래된 화면을 보관)를 해제하고 화면 캐시 삭제 (인식 모델 캐시는 유지)
- const keepSW=r=>/(Face_Checkin_Tablet\.html|Face_Checkin_Tablet_admin\.html|Table_Status\.html|\/Member\/)$/.test(r.scope||'');   // 인식기·업주·현황판·회원 웹 설치용은 유지
+ const keepSW=r=>/(checkin|owner|board|member|score)\.html$/.test(r.scope||'');   // 인식기·업주·현황판·회원 웹 설치용은 유지
  (async()=>{try{const rs=await navigator.serviceWorker?.getRegistrations?.();if(rs?.length)await Promise.all(rs.filter(r=>!keepSW(r)).map(r=>r.unregister().catch(()=>{})))}catch{}
-  try{if(location.protocol==='https:'||location.hostname==='localhost')await navigator.serviceWorker?.register('tablet_sw.js',{scope:'./Face_Checkin_Tablet.html'})}catch{}
+  try{if(location.protocol==='https:'||location.hostname==='localhost')await navigator.serviceWorker?.register('checkin-sw.js',{scope:'./checkin.html'})}catch{}
   try{const ks=await caches.keys();await Promise.all(ks.filter(k=>!k.startsWith('q24-models')).map(k=>caches.delete(k)))}catch{}})();
  setTimeout(()=>check(false),3000);   // 열자마자 최신 버전 확인
  setInterval(()=>{if(pending&&idle())apply(pending);else if(!pending)check(false)},5*60000);
@@ -2184,10 +2292,10 @@ const MemberGate=(()=>{
  function pushPending(){
   if(!ledger)return;let sent={};try{sent=JSON.parse(store.get(SENT_K))||{}}catch{}
   const now=Date.now(),users=Object.values(acc.users||{}).filter(u=>u.topic),tpOf=id=>users.filter(u=>u.memberId===id).map(u=>u.topic);let ch=false;
-  for(const x of live(ledger.msgs)){if(sent[x.id]||(x.at||0)<now-2*864e5)continue;sent[x.id]=now;ch=true;for(const tp of tpOf(x.memberId))Ntfy.sendTo(tp,{title:storeInfo().name||'CUE24',message:String(x.text||''),tags:['bell']})}
+  for(const x of live(ledger.msgs)){if(sent[x.id]||(x.at||0)<now-2*864e5)continue;sent[x.id]=now;ch=true;for(const tp of tpOf(x.memberId))Ntfy.sendTo(tp,{title:storeInfo().name||'Q24',message:String(x.text||''),tags:['bell']})}
   const t=ymdL(now);
   for(const m of live(ledger.monthly)){if(!m.active||!m.end)continue;const left=Math.round((new Date(m.end+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);if(left<0||left>3)continue;const k='mx-'+m.memberId+'-'+m.end;if(sent[k])continue;sent[k]=now;ch=true;
-   const d=new Date(m.end+'T00:00:00');for(const tp of tpOf(m.memberId))Ntfy.sendTo(tp,{title:storeInfo().name||'CUE24',message:'월회원 만기일이 '+(d.getMonth()+1)+'월 '+d.getDate()+'일입니다.',tags:['calendar']})}
+   const d=new Date(m.end+'T00:00:00');for(const tp of tpOf(m.memberId))Ntfy.sendTo(tp,{title:storeInfo().name||'Q24',message:'월회원 만기일이 '+(d.getMonth()+1)+'월 '+d.getDate()+'일입니다.',tags:['calendar']})}
   if(ch){for(const k in sent)if(sent[k]<now-40*864e5)delete sent[k];store.set(SENT_K,JSON.stringify(sent))}
  }
  setInterval(()=>{try{pushPending()}catch{}},3600e3);
@@ -2198,6 +2306,41 @@ const MemberGate=(()=>{
   let streak=0;{const dd=new Date();if(!days.has(ymdL(dd.getTime())))dd.setDate(dd.getDate()-1);while(days.has(ymdL(dd.getTime()))){streak++;dd.setDate(dd.getDate()-1)}}
   const base=Math.max(0,parseInt(ledger?.abase?.[id]?.days)||0);   // 관리자가 넣은 기존(시스템 이전) 출석 일수
   return{month:arr.filter(d=>d.startsWith(mon)).length,total:arr.length+base,streak};
+ }
+ /* ===== 의견수렴 (투표) =====
+  투표 내용(질문·보기·종료 조건)은 업주 웹이 mcfg.polls 로 내려줌 · 누가 무엇을 골랐는지는 인식기에만 (두 번 투표 막기용)
+  업주 웹에는 <base>/polls 로 숫자만 (비공개 투표) */
+ const POLL_K='q24Polls',SUGG_K='q24Sugg';
+ let votes=(()=>{try{return JSON.parse(store.get(POLL_K))||{}}catch{return {}}})();
+ let suggs=(()=>{try{return JSON.parse(store.get(SUGG_K))||[]}catch{return []}})();
+ const saveVotes=()=>store.set(POLL_K,JSON.stringify(votes)),saveSugg=()=>store.set(SUGG_K,JSON.stringify(suggs));
+ const livePolls=()=>Object.values(mcfg?.polls||{}).filter(p=>p&&p.id&&!p.deleted);
+ function pollStat(p){
+  const r=votes[p.id]||{v:{}},n=Object.keys(r.v||{}).length,counts=(p.opts||[]).map((_,i)=>Object.values(r.v||{}).filter(a=>(a||[]).includes(i)).length);
+  const byDate=(p.mode==='date'||p.mode==='both')&&p.until&&ymdL(Date.now())>p.until,byMin=(p.mode==='min'||p.mode==='both')&&(+p.min||0)>0&&n>=+p.min;
+  const forced=!!p.closedAt&&!((p.reopenAt||0)>(p.closedAt||0));
+  const closed=forced||byDate||byMin,why=forced?'업주가 종료':byMin?'최소 인원 '+p.min+'명 채움':byDate?'종료일 지남':'';
+  if(closed&&!r.closedAt){r.closedAt=Date.now();votes[p.id]={...r,v:r.v||{}};saveVotes()}else if(!closed&&r.closedAt){delete r.closedAt;saveVotes()}
+  return{n,counts,closed,why,closedAt:closed?(votes[p.id]?.closedAt||Date.now()):0};
+ }
+ async function pubSealed(sub,obj){const {client,online,base}=R();if(!client||!online||!base)return;try{client.publish(base+'/'+sub,await Remote._seal({...obj,at:Date.now()}),{qos:1,retain:true})}catch{}}
+ let pollT=null;function pubPolls(){clearTimeout(pollT);pollT=setTimeout(()=>{const out={};for(const p of livePolls())out[p.id]=pollStat(p);pubSealed('polls',{type:'polls',polls:out})},600)}
+ let suggT=null;function pubSugg(){clearTimeout(suggT);suggT=setTimeout(()=>pubSealed('sugg',{type:'sugg',list:suggs.slice(-300)}),600)}
+ setInterval(()=>{if(livePolls().length)pubPolls()},5*60000);   // 종료일 지남 반영
+ function pollsFor(id){
+  return livePolls().map(p=>{const s=pollStat(p);if(s.closed&&p.hidden)return null;const mine=votes[p.id]?.v?.[id]||null;
+   return{id:p.id,title:p.title,desc:p.desc||'',opts:p.opts||[],multi:!!p.multi,mode:p.mode,until:p.until||'',min:+p.min||0,at:p.at||0,n:s.n,closed:s.closed,why:s.why,closedAt:s.closedAt,mine,counts:s.closed?s.counts:null}}).filter(Boolean).sort((a,b)=>(a.closed-b.closed)||(b.at-a.at)).slice(0,10);
+ }
+ function suggFor(id){return suggs.filter(x=>x.memberId===id&&!x.del).slice(-20).reverse().map(x=>({id:x.id,at:x.at,done:!!x.done,msgs:x.msgs.map(g=>({f:g.f,t:g.t,at:g.at}))}))}
+ function homeOf(m){return{polls:pollsFor(m.id),sugg:suggFor(m.id)}}
+ function notifyMember(memberId,title,message){const u=Object.values(acc.users).find(x=>x.memberId===memberId);if(u?.topic)try{Ntfy.sendTo(u.topic,{title,message,tags:['speech_balloon']})}catch{}}
+ /* 업주 웹 → 건의 회신 · 완료 */
+ function suggCmd(cmd){
+  const x=suggs.find(s=>s.id===cmd.id);if(!x)return{ok:false,reason:'건의를 찾을 수 없음'};
+  if(cmd.type==='suggReply'){const t=String(cmd.text||'').trim().slice(0,2000);if(!t)return{ok:false,reason:'내용 없음'};x.msgs.push({f:'o',t,at:Date.now(),by:cmd.by||'관리자'});x.done=false;saveSugg();pubSugg();
+   notifyMember(x.memberId,storeInfo().name+' · 건의 답변','건의사항에 매장 답변이 왔습니다. 회원 웹 홈에서 확인해 주세요.');return{ok:true}}
+  if(cmd.type==='suggDone'){x.done=!!cmd.done;saveSugg();pubSugg();return{ok:true}}
+  return{ok:false,reason:'모르는 명령'};
  }
  const dispOf=id=>board?.disp?.[id]||String(members.find(m=>m.id===id)?.nick||'').trim()||'GUEST';
  function whereOf(id){
@@ -2210,8 +2353,8 @@ const MemberGate=(()=>{
  }
  function me(u){
   const m=members.find(x=>x.id===u.memberId);if(!m)return null;const H=handiOf(m),v=visits.open[m.id],mo=monthlyOf(m.id);
-  return{uid:u.uid,name:dn(m),nick:dn(m),phone:m.phone||'',test:!!u.test,disp:dispOf(m.id),game:m.game||'',h3:H.h3??'',h4:H.h4??'',monthly:mo?{end:mo.end||'',bal:monBalOf(m.id)}:null,msgs:msgsOf(m.id),prepaid:balanceOf(m.id),coupons:couponsOf(m.id),
-   attend:attendOf(m.id),visit:v?{inAt:v.inAt,rest:!!v.rest,restAt:v.restAt||0,outReq:v.outReq||0}:null,where:whereOf(m.id),team:board?.types?.[m.id]||'p',push:u.topic||'',
+  return{uid:u.uid,code:m.hq||'',storeNo:(()=>{try{return HQ.configured()?HQ.config().store:''}catch{return ''}})(),name:dn(m),nick:dn(m),phone:m.phone||'',test:!!u.test,defPw:!!u.defPw,disp:dispOf(m.id),game:m.game||'',h3:H.h3??'',h4:H.h4??'',monthly:mo?{end:mo.end||'',bal:monBalOf(m.id)}:null,msgs:msgsOf(m.id),prepaid:balanceOf(m.id),coupons:couponsOf(m.id),
+   attend:attendOf(m.id),visit:v?{inAt:v.inAt,rest:!!v.rest,restAt:v.restAt||0,outReq:v.outReq||0}:null,where:whereOf(m.id),team:board?.eff?.[m.id]||board?.types?.[m.id]||'p',push:u.topic||'',
    avg:null,win:null,since:m.createdAt||0};   // 에버리지·승률: 점수판 연동 후 채움
  }
  /* ----- 공개 정보 (닉네임만) ----- */
@@ -2231,7 +2374,7 @@ const MemberGate=(()=>{
   const {base}=R();if(!base)return;const t='q24/v1/dir/'+storeId();
   if(!webOn()){if(dirSent!=='off'){pubRaw(t,'',true);dirSent='off'}mwUi();return}
   const k=await ensureKeys(),s=storeInfo();
-  const payload=await signed({type:'q24store',v:1,id:s.id,name:s.name,addr:s.addr,tier:s.tier,base,dh:k.dhPub,dev:localStorage.getItem('q24DevId')||'',ver:VERSION,at:Date.now()});
+  const payload=await signed({type:'q24store',v:1,id:s.id,name:s.name,addr:s.addr,tier:s.tier,base,dh:k.dhPub,dev:localStorage.getItem('q24DevId')||'',hq:(()=>{try{return HQ.configured()?HQ.config().store:''}catch{return ''}})(),ver:VERSION,at:Date.now()});
   pubRaw(t,payload,true);dirSent='on';mwUi();
  }
  function schedulePub(){clearTimeout(pubTimer);pubTimer=setTimeout(async()=>{
@@ -2274,6 +2417,7 @@ const MemberGate=(()=>{
   }
   if(q.op==='signup'){   // 아이디 = 휴대폰 번호
    const ph=digits(q.phone??q.uid);if(ph.length<10||ph.length>11)return E('휴대폰 번호 전체(10~11자리)를 입력해 주세요.');
+   if(!String(q.pw||''))q.pw=ph.slice(-4);   // 비우면 휴대폰 뒷 4자리
    if(String(q.pw||'').length<4)return E('비밀번호는 4자 이상으로 정해 주세요.');
    if(acc.users[ph])return E('이미 가입된 번호입니다. [로그인]에서 이 번호로 로그인해 주세요.');
    let m=members.find(x=>digits(x.phone)===ph),msg;
@@ -2285,7 +2429,7 @@ const MemberGate=(()=>{
     const r=await window.webCreateMember({nick:q.nick,phone:ph,h3:q.h3,h4:q.h4,photo:q.photo});if(!r.ok)return E(r.reason);
     m=r.member;msg='새로 등록하셨습니다. 감사합니다.';
    }
-   const salt=b64(rnd(16));acc.users[ph]={uid:ph,memberId:m.id,salt,hash:await pwHash(q.pw,salt),createdAt:now,topic:'',fails:0,lock:0};
+   const salt=b64(rnd(16));acc.users[ph]={uid:ph,memberId:m.id,salt,hash:await pwHash(q.pw,salt),createdAt:now,topic:'',fails:0,lock:0,defPw:String(q.pw)===ph.slice(-4)};
    const token=newToken(ph);saveAcc();Remote.pushMembers();
    return{ok:true,token,uid:ph,me:me(acc.users[ph]),msg,isNew:msg.startsWith('새로')};
   }
@@ -2299,7 +2443,11 @@ const MemberGate=(()=>{
   if(q.op==='login'&&norm(q.uid)==='admin'&&String(q.pw)==='0000'&&acc.users.admin?.test){const token=newToken('admin');saveAcc();const r=me(acc.users.admin);if(r)return{ok:true,token,me:r};delete acc.users.admin;saveAcc();return E('테스트 회원이 없습니다. 다시 로그인해 주세요.')}
   if(q.op==='login'){
    const id0=/^[\d\s-]+$/.test(String(q.uid||'').trim())?digits(q.uid):norm(q.uid);
-   const u=acc.users[id0]||(id0.length>=10?Object.values(acc.users).find(x=>digits(members.find(m=>m.id===x.memberId)?.phone)===id0):null);if(!u)return E('아이디 또는 비밀번호가 맞지 않습니다.');
+   let u=acc.users[id0]||(id0.length>=10?Object.values(acc.users).find(x=>digits(members.find(m=>m.id===x.memberId)?.phone)===id0):null);
+   if(!u&&id0.length>=10&&String(q.pw||'')===id0.slice(-4)){   // 가입 전 등록 회원: 기본 비밀번호(휴대폰 뒷 4자리)로 첫 로그인 → 계정 자동 생성
+    const m0=members.find(x=>digits(x.phone)===id0);
+    if(m0&&!Object.values(acc.users).some(x=>x.memberId===m0.id)){const salt=b64(rnd(16));u=acc.users[id0]={uid:id0,memberId:m0.id,salt,hash:await pwHash(id0.slice(-4),salt),createdAt:now,topic:'',fails:0,lock:0,defPw:true};saveAcc();Remote.pushMembers()}}
+   if(!u)return E('아이디 또는 비밀번호가 맞지 않습니다.');
    if((u.lock||0)>now)return E('비밀번호를 여러 번 틀려 '+Math.ceil((u.lock-now)/60000)+'분 동안 로그인할 수 없습니다.');
    if(await pwHash(q.pw||'',u.salt)!==u.hash){u.fails=(u.fails||0)+1;if(u.fails>=5){u.lock=now+10*60000;u.fails=0}saveAcc();return E('아이디 또는 비밀번호가 맞지 않습니다.')}
    u.fails=0;const r=me(u);if(!r)return E('회원 정보가 없습니다. 매장에 문의해 주세요.');
@@ -2311,7 +2459,33 @@ const MemberGate=(()=>{
   const m=members.find(x=>x.id===u.memberId);if(!m)return E('회원 정보가 없습니다. 매장에 문의해 주세요.');
   const v=visits.open[m.id];
   switch(q.op){
-   case 'me':return{ok:true,me:me(u)};
+   case 'me':return{ok:true,me:me(u),home:homeOf(m)};
+   case 'vote':{
+    const p=livePolls().find(x=>x.id===q.id);if(!p)return E('투표를 찾을 수 없습니다.');const s=pollStat(p);if(s.closed)return E('이미 끝난 투표입니다.');
+    if(u.test)return E('테스트 계정은 투표할 수 없습니다.');
+    let ch=[...new Set((Array.isArray(q.choice)?q.choice:[q.choice]).map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<(p.opts||[]).length))];
+    if(!ch.length)return E('보기를 골라 주세요.');if(!p.multi)ch=ch.slice(0,1);
+    const r=votes[p.id]=votes[p.id]||{v:{}};r.v=r.v||{};if(r.v[m.id])return E('이미 투표했습니다.');
+    r.v[m.id]=ch;saveVotes();const s2=pollStat(p);pubPolls();
+    return{ok:true,msg:s2.closed?'투표했습니다. 투표가 마감되어 결과가 공개됩니다.':'투표했습니다. 감사합니다!',me:me(u),home:homeOf(m)};
+   }
+   case 'suggNew':{
+    const t=String(q.text||'').trim().slice(0,1000);if(t.length<2)return E('건의 내용을 적어 주세요.');
+    const today=suggs.filter(x=>x.memberId===m.id&&now-x.at<864e5).length;if(today>=5)return E('건의는 하루 5건까지 올릴 수 있습니다.');
+    suggs.push({id:'S'+now.toString(36)+Math.random().toString(36).slice(2,5),memberId:m.id,nick:dn(m),at:now,msgs:[{f:'m',t,at:now}],done:false});
+    if(suggs.length>500)suggs=suggs.slice(-500);saveSugg();pubSugg();try{Remote.event({type:'sugg',visit:memberInfo(m),text:t.slice(0,60)})}catch{}
+    return{ok:true,msg:'건의사항을 보냈습니다. 매장에서 확인 후 답변 드립니다.',home:homeOf(m)};
+   }
+   case 'suggMsg':{
+    const x=suggs.find(s=>s.id===q.id&&s.memberId===m.id&&!s.del);if(!x)return E('건의를 찾을 수 없습니다.');
+    const t=String(q.text||'').trim().slice(0,1000);if(t.length<1)return E('내용을 적어 주세요.');
+    x.msgs.push({f:'m',t,at:now});x.done=false;saveSugg();pubSugg();try{Remote.event({type:'sugg',visit:memberInfo(m),text:t.slice(0,60)})}catch{}
+    return{ok:true,msg:'보냈습니다.',home:homeOf(m)};
+   }
+   case 'suggRead':{
+    const x=suggs.find(s=>s.id===q.id&&s.memberId===m.id);if(x){let ch=false;for(const g of x.msgs)if(g.f==='o'&&!g.read){g.read=now;ch=true}if(ch){saveSugg();pubSugg()}}
+    return{ok:true};
+   }
    case 'enter':{
     const geoOn=mcfg.geo?.on!==false,hasPos=ownCfg()&&String(mcfg.geo?.lat??'').trim()!==''&&String(mcfg.geo?.lng??'').trim()!=='';
     if(geoOn){
@@ -2342,21 +2516,31 @@ const MemberGate=(()=>{
    case 'push':{
     const tp=String(q.topic||'');if(tp&&!/^[A-Za-z0-9_-]{8,64}$/.test(tp))return E('알림 주소가 올바르지 않습니다.');
     u.topic=tp;saveAcc();
-    if(tp)Ntfy.sendTo(tp,{title:'CUE24 알림 연결 완료',message:(storeInfo().name)+' 알림을 이 기기로 받습니다.',tags:['white_check_mark']});
+    if(tp)Ntfy.sendTo(tp,{title:'Q24 알림 연결 완료',message:(storeInfo().name)+' 알림을 이 기기로 받습니다.',tags:['white_check_mark']});
     return{ok:true,msg:tp?'알림을 켰습니다.':'알림을 껐습니다.',me:me(u)};
    }
    case 'pw':{
     if(await pwHash(q.old||'',u.salt)!==u.hash)return E('지금 비밀번호가 맞지 않습니다.');
-    if(String(q.pw||'').length<6)return E('새 비밀번호는 6자 이상으로 정해 주세요.');
-    u.salt=b64(rnd(16));u.hash=await pwHash(q.pw,u.salt);
+    if(String(q.pw||'').length<4)return E('새 비밀번호는 4자 이상으로 정해 주세요.');
+    if(String(q.pw)===digits(m.phone).slice(-4))return E('휴대폰 뒷 4자리와 다른 비밀번호로 정해 주세요.');
+    u.salt=b64(rnd(16));u.hash=await pwHash(q.pw,u.salt);u.defPw=false;
     for(const [k,x] of Object.entries(acc.tokens))if(x.uid===u.uid&&k!==q.token)delete acc.tokens[k];   // 다른 기기는 로그아웃
     saveAcc();return{ok:true,msg:'비밀번호를 바꿨습니다.'};
    }
    case 'profile':{
-    const f={};const pf=q.fields||{};
+    const f={};const pf=q.fields||{};let hqNote='';
+    if('nick' in pf){const nk=String(pf.nick||'').trim();
+     if(nk&&nk.toLowerCase()!==dn(m).toLowerCase()){
+      const taken=x=>members.some(o=>o.id!==m.id&&dn(o).toLowerCase()===x.toLowerCase());
+      const sug=()=>{const out=[];for(let i=0;i<60&&out.length<3;i++){const c=nk+(10+Math.floor(Math.random()*90));if(!taken(c)&&!out.includes(c))out.push(c)}return out};
+      if(taken(nk))return E('이 매장에 같은 닉네임 "'+nk+'"이(가) 있습니다.\n예: '+sug().join(', ')+' 처럼 다른 이름을 써 주세요.');
+      let hq=null;try{if(HQ.configured())hq=await Promise.race([HQ.req('nickCheck',{nick:nk,phone:m.phone||''},6000),new Promise(r=>setTimeout(()=>r(null),6500))])}catch{hq=null}
+      if(hq?.taken)return E('다른 Q24 매장(본사 회원)에 같은 닉네임 "'+nk+'"이(가) 있습니다.\n예: '+((hq.suggest||[]).length?hq.suggest.join(', '):nk+'49')+' 처럼 다른 이름을 써 주세요.');
+      if(!hq?.ok&&HQ.configured())hqNote=' (본사 닉네임 확인은 연결되면 다시 합니다)';
+     }}
     if('nick' in pf)f.nick=pf.nick;if('phone' in pf)f.phone=pf.phone;if('handi3' in pf)f.handi3=pf.handi3;if('handi4' in pf)f.handi4=pf.handi4;
     const r=await window.adminMember({type:'memberEdit',memberId:m.id,fields:f});
-    if(!r.ok)return E(r.reason||'저장하지 못했습니다.');return{ok:true,msg:'내 정보를 저장했습니다.',me:me(u)};
+    if(!r.ok)return E(r.reason||'저장하지 못했습니다.');return{ok:true,msg:'내 정보를 저장했습니다.'+hqNote,me:me(u)};
    }
    case 'logout':delete acc.tokens[q.token];saveAcc();return{ok:true};
   }
@@ -2386,10 +2570,10 @@ const MemberGate=(()=>{
   else if(sub==='mcfg'&&o?.type==='mcfg'){
    if(o.site&&String(o.site).trim()!==siteNow())return;   // 다른 매장용 설정은 무시
    if(mcfg&&mcfg._site===siteNow()&&(o.at||0)<(mcfg.at||0))return;
-   mcfg={...o,_site:siteNow()};store.set(MC_K,JSON.stringify(mcfg));dirSent='';publishDir();schedulePub();noticePush();
+   mcfg={...o,_site:siteNow()};store.set(MC_K,JSON.stringify(mcfg));dirSent='';publishDir();schedulePub();noticePush();pubPolls();
   }
  }
- function onConnect(){if(mcfg&&mcfg._site!==siteNow())mcfg=null;ensureKeys().then(()=>{publishDir();schedulePub()}).catch(e=>console.warn('member keys',e))}
+ function onConnect(){if(mcfg&&mcfg._site!==siteNow())mcfg=null;ensureKeys().then(()=>{publishDir();schedulePub()}).catch(e=>console.warn('member keys',e));pubPolls();pubSugg()}
  setInterval(()=>{if(R().online){dirSent='';publishDir()}},60000);   // 생존 신호
  function onClosed(v){   // 퇴실이 끝나면 본인에게 알림
   const u=Object.values(acc.users).find(x=>x.memberId===v.id);if(!u?.topic)return;
@@ -2399,17 +2583,218 @@ const MemberGate=(()=>{
  const uidOf=id=>Object.values(acc.users).find(u=>u.memberId===id)?.uid||'';
  function reset(id){const u=Object.values(acc.users).find(x=>x.memberId===id);if(!u)return false;for(const [k,x] of Object.entries(acc.tokens))if(x.uid===u.uid)delete acc.tokens[k];delete acc.users[u.uid];saveAcc();Remote.pushMembers();return true}
  const count=()=>Object.keys(acc.users).length;
+ async function pwReset(id){const u=Object.values(acc.users).find(x=>x.memberId===id),m=members.find(x=>x.id===id);if(!u)return{ok:false,reason:'회원 웹 계정 없음'};const l4=digits(m?.phone).slice(-4);if(l4.length<4)return{ok:false,reason:'휴대폰 번호 없음'};
+  u.salt=b64(rnd(16));u.hash=await pwHash(l4,u.salt);u.defPw=true;u.fails=0;u.lock=0;for(const [k,x] of Object.entries(acc.tokens))if(x.uid===u.uid)delete acc.tokens[k];saveAcc();return{ok:true}}
  function mwUi(){const e=document.getElementById('mwStatus');if(!e)return;
   e.textContent=webOn()?'회원 웹: ✅ 켜짐 · 매장 목록 이름 "'+storeInfo().name+'" · 매장 번호 '+storeId().slice(0,6).toUpperCase()+' · 이 기기 '+(localStorage.getItem('q24DevId')||'')+' · 가입 '+count()+'명 · '+(mcfg?'관리자 설정 받음':'관리자 설정 없음(기본값)'):'회원 웹: 꺼짐 (관리자 웹 설정에서 켤 수 있음)'}
- return window.MG={onConnect,onMsg,onClosed,uidOf,reset,schedulePub,count,_handle:handle};
+ return window.MG={onConnect,onMsg,onClosed,uidOf,reset,schedulePub,count,suggCmd,pwReset,_handle:handle,_votes:()=>votes,_suggs:()=>suggs};
 })();
+</script>
+<script>
+'use strict';
+/* ===== Q24 본사 연결 (hqlink v3) · 인식기·업주 웹 공용 =====
+   - 본사 PC(hq.html)와 같은 MQTT 방식으로 요청/응답 · 상태 신호 · 원격 명령 · 공지를 주고받습니다.
+   - 본사 설정을 넣지 않으면 아무 동작도 하지 않습니다 (기존 매장은 그대로).
+   - 이 모듈은 매장 자료를 지우거나 바꾸지 않습니다. 화면 띠·메시지·잠금만 직접 그립니다.
+   base = 'q24/hq1/' + sha256('q24hq:'+본사코드).slice(0,20) · 열쇠 = PBKDF2(본사 비밀번호, 'q24-hq:'+본사코드) */
+const HQ=(()=>{
+ const enc=new TextEncoder(),dec=new TextDecoder();
+ const LIBS=['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js','https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'];
+ const DEF_BROKER='wss://broker.emqx.io:8084/mqtt';
+ let opt={app:'app',label:'앱',kind:'',ver:'',hwid:()=>'',info:()=>({}),handles:[],onCmd:null,onState:null};
+ let KEY='q24HqLink',DONE_KEY='q24HqDone',LOCK_KEY='q24HqLock',ERR_KEY='q24HqErr';
+ const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+ const load=()=>{try{return JSON.parse(ls.get(KEY))||{}}catch{return{}}};
+ let cfg={on:false,code:'',pass:'',store:'',broker:DEF_BROKER,dev:'',owner:''};
+ let client=null,aesKey=null,base='',online=false,gen=0,hqOn=null,hqAt=0,hqVer='',hb=0,lastErr='',lastErrAt=0;
+ const wait={};
+ /* ---- 오류 기록 (원격 "오류 기록 받기"용 · 최근 50개) ---- */
+ let errs=[];
+ function pushErr(m){m=String(m||'').slice(0,300);if(!m)return;lastErr=m;lastErrAt=Date.now();errs.push({at:Date.now(),m});errs=errs.slice(-50);ls.set(ERR_KEY,JSON.stringify(errs))}
+ addEventListener('error',e=>pushErr((e.message||'오류')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:'')));
+ addEventListener('unhandledrejection',e=>pushErr('Promise: '+(e.reason?.message||e.reason)));
+ /* ---- 암호 ---- */
+ const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ async function sha256hex(t){const h=await crypto.subtle.digest('SHA-256',enc.encode(t));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+ async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,enc.encode(JSON.stringify(o)));return JSON.stringify({v:1,enc:1,iv:b64(iv),ct:b64(new Uint8Array(ct))})}
+ async function unseal(s){const o=JSON.parse(s);if(!o.enc)throw Error('plain');return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},aesKey,unb64(o.ct))))}
+ let libP=null;
+ function loadLib(){if(window.mqtt)return Promise.resolve();if(libP)return libP;libP=(async()=>{for(const src of LIBS){try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';const t=setTimeout(()=>{s.remove();no()},20000);s.onload=()=>{clearTimeout(t);ok()};s.onerror=()=>{clearTimeout(t);s.remove();no()};document.head.append(s)});if(window.mqtt)return}catch{}}throw Error('MQTT 라이브러리를 받지 못했습니다')})().catch(e=>{libP=null;throw e});return libP}
+ /* ---- 상태 ---- */
+ const linkReady=()=>!!(cfg.on&&cfg.code&&cfg.pass);
+ const configured=()=>linkReady()&&/^Q24-\d{4}$/.test(cfg.store);
+ const devName=()=>cfg.dev||(cfg.store?cfg.store+'-'+opt.label+'-'+opt.hwid():opt.label+'-'+opt.hwid());
+ function state(){const fresh=hqAt&&Date.now()-hqAt<5*60000;return{configured:configured(),on:cfg.on,online,hq:hqOn===null?'unknown':hqOn&&fresh?'on':hqOn===false?'off':'unknown',hqVer,store:cfg.store,dev:cfg.dev,devName:devName(),code:cfg.code}}
+ function emit(){try{opt.onState?.(state())}catch{}}
+ /* ---- 연결 ---- */
+ function stop(){gen++;clearInterval(hb);hb=0;online=false;hqOn=null;hqAt=0;if(client){try{client.end(true)}catch{}client=null}for(const k in wait){clearTimeout(wait[k].t);wait[k].ok({ok:false,code:'offline',msg:'본사 연결이 끊겼습니다'});delete wait[k]}emit()}
+ async function start(){
+  stop();const my=gen;if(!linkReady()){emit();return}
+  if(!window.crypto?.subtle){pushErr('HTTPS가 아니어서 본사 연결 불가');emit();return}
+  try{await loadLib();base='q24/hq1/'+(await sha256hex('q24hq:'+cfg.code)).slice(0,20);
+   const raw=await crypto.subtle.importKey('raw',enc.encode(cfg.pass),'PBKDF2',false,['deriveKey']);
+   aesKey=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('q24-hq:'+cfg.code),iterations:120000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+  catch(e){pushErr('본사 연결 준비 실패: '+e.message);if(my===gen)setTimeout(()=>{if(my===gen)start()},30000);emit();return}
+  if(my!==gen)return;
+  const c=mqtt.connect(cfg.broker||DEF_BROKER,{clientId:'q24'+opt.app.slice(0,3)+'hq_'+Math.random().toString(16).slice(2,10),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:15000});client=c;
+  c.on('connect',()=>{if(my!==gen)return;online=true;c.subscribe([base+'/status',base+'/ver',base+'/bc/all',...(configured()?[base+'/cmd/'+cfg.store,base+'/bc/'+cfg.store]:[])],{qos:1});beat();emit()});
+  c.on('reconnect',()=>{if(my===gen){online=false;emit()}});c.on('offline',()=>{if(my===gen){online=false;emit()}});
+  c.on('error',e=>{if(my===gen)pushErr('본사 연결 오류: '+(e?.message||e))});
+  c.on('message',(t,p)=>{if(my===gen)onMsg(t,typeof p==='string'?p:dec.decode(p)).catch(e=>pushErr('본사 메시지 처리: '+e.message))});
+  hb=setInterval(()=>{if(online)beat()},60000);
+ }
+ async function onMsg(t,s){
+  if(t===base+'/status'){try{const o=JSON.parse(s);hqOn=!!o.on;hqAt=o.at||Date.now();hqVer=o.ver||''}catch{}emit();return}
+  if(t.startsWith(base+'/res/')){const rid=t.slice(base.length+5),w=wait[rid];if(!w)return;let o;try{o=await unseal(s)}catch{o={ok:false,code:'bad_key',msg:'본사 비밀번호가 맞지 않습니다'}}clearTimeout(w.t);delete wait[rid];try{client.unsubscribe(t)}catch{}w.ok(o);return}
+  if(t===base+'/ver'){let v=null;try{v=s?await unseal(s):null}catch{}VERMIN=v&&v.minVer&&typeof v.minVer==='object'?v.minVer:{};drawBc();return}
+  if(t.startsWith(base+'/bc/')){if(!s){showBc(t.slice(base.length+4),null);return}let b;try{b=await unseal(s)}catch{return}showBc(t.slice(base.length+4),b);return}
+  if(configured()&&t===base+'/cmd/'+cfg.store){if(!s)return;let c;try{c=await unseal(s)}catch{return}await runCmd(c)}
+ }
+ /* 요청 → 응답 (본사 PC가 꺼져 있으면 빨리 실패) */
+ async function req(op,params={},ms=12000,noStore=false){
+  if(!(noStore?linkReady():configured()))return{ok:false,code:'off',msg:'본사 연결이 설정되지 않았습니다'};
+  if(!client)start();
+  for(let i=0;i<50&&!online;i++)await new Promise(r=>setTimeout(r,100));
+  if(!online)return{ok:false,code:'offline',msg:'인터넷(본사 연결)이 끊겨 있습니다'};
+  for(let i=0;i<10&&hqOn===null;i++)await new Promise(r=>setTimeout(r,100));
+  if(hqOn===false)return{ok:false,code:'hq_off',msg:'본사 PC가 꺼져 있습니다'};
+  const rid=opt.app.slice(0,3)+Date.now().toString(36)+Math.random().toString(36).slice(2,7),t=base+'/res/'+rid;
+  return new Promise(ok=>{wait[rid]={ok,t:setTimeout(()=>{delete wait[rid];try{client?.unsubscribe(t)}catch{}ok({ok:false,code:'timeout',msg:'본사 PC 응답이 없습니다'})},ms)};
+   client.subscribe(t,{qos:1},async()=>{try{client.publish(base+'/req',await seal({rid,op,store:cfg.store,dev:devName(),hwid:opt.hwid(),app:opt.app,ver:opt.ver,...params}),{qos:1})}catch(e){clearTimeout(wait[rid]?.t);delete wait[rid];ok({ok:false,code:'error',msg:e.message})}})})}
+ /* 상태 신호 (1분마다) */
+ async function beat(){if(!online||!aesKey||!configured())return;let x={};try{x=opt.info()||{}}catch{}try{client.publish(base+'/hb',await seal({dev:devName(),store:cfg.store,hwid:opt.hwid(),app:opt.app,kind:opt.kind,ver:opt.ver,err:Date.now()-lastErrAt<30*60000?lastErr:'',at:Date.now(),...x}),{qos:0})}catch{}}
+ /* ---- 원격 명령 ---- */
+ let done=[];try{done=JSON.parse(ls.get(DONE_KEY))||[]}catch{}
+ async function runCmd(c){
+  if(!c||!c.id||!c.type)return;if(c.target&&c.target!=='*'&&c.target!==cfg.dev&&c.target!==devName())return;
+  if(!opt.handles.includes(c.type))return;   // 이 앱이 맡지 않는 명령은 응답하지 않음 (다른 기기가 처리)
+  const key=c.id+'@'+devName();if(done.includes(key))return;
+  if(!['lock','unlock'].includes(c.type)&&Date.now()-(c.at||0)>24*3600000)return;   // 하루 지난 명령은 무시
+  done.push(key);done=done.slice(-200);ls.set(DONE_KEY,JSON.stringify(done));
+  let r;try{r=opt.onCmd?await opt.onCmd(c):undefined;if(r===undefined)r=await builtin(c)}catch(e){r={ok:false,result:e.message}}
+  try{client.publish(base+'/ack',await seal({id:c.id,dev:devName(),ok:r?.ok!==false,result:r?.result??''}),{qos:1})}catch{}
+  setTimeout(beat,1500);if(r?.after)setTimeout(r.after,800);
+ }
+ async function builtin(c){
+  switch(c.type){
+   case 'reload':return{ok:true,result:'새로고침',after:()=>location.reload()};
+   case 'update':showMsg('업데이트','본사에서 최신 버전으로 업데이트합니다. 잠시 후 새로고침됩니다.'+(c.text?'\n'+c.text:''),8000);return{ok:true,result:'안내 후 새로고침',after:()=>setTimeout(()=>{try{caches?.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).finally(()=>location.reload())}catch{location.reload()}},7000)};
+   case 'getLog':return{ok:true,result:{errs:errs.slice(-30),ua:navigator.userAgent}};
+   case 'getInfo':{let st=null;try{const e=await navigator.storage?.estimate();if(e)st={usedMB:Math.round(e.usage/1048576),quotaMB:Math.round(e.quota/1048576)}}catch{}let x={};try{x=opt.info()||{}}catch{}return{ok:true,result:{app:opt.app,ver:opt.ver,dev:devName(),hwid:opt.hwid(),screen:screen.width+'x'+screen.height,storage:st,online:navigator.onLine,...x}}}
+   case 'message':showMsg('본사 알림',c.text||'',120000);return{ok:true,result:'표시함'};
+   case 'lock':ls.set(LOCK_KEY,JSON.stringify({id:c.id,text:c.text||'',at:c.at}));showLock();return{ok:true,result:'잠금'};
+   case 'unlock':try{localStorage.removeItem(LOCK_KEY)}catch{}showLock();return{ok:true,result:'잠금 해제'};
+  }return{ok:false,result:'지원하지 않는 명령'}}
+ /* ---- 화면 (띠 · 메시지 · 잠금) ---- */
+ const css=(e,s)=>{e.style.cssText=s;return e};
+ function showMsg(title,text,ms){document.getElementById('hqMsg')?.remove();const d=css(document.createElement('div'),'position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px');d.id='hqMsg';
+  const b=css(document.createElement('div'),'background:#fff;color:#111;max-width:560px;width:100%;border-radius:16px;padding:22px 22px 16px;font:500 20px/1.5 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.4)');
+  const h=css(document.createElement('div'),'font-weight:800;font-size:22px;margin-bottom:8px');h.textContent='📢 '+title;const p=css(document.createElement('div'),'white-space:pre-wrap');p.textContent=text;
+  const k=css(document.createElement('button'),'margin-top:16px;width:100%;padding:14px;font:700 20px system-ui;border:0;border-radius:12px;background:#0b6;color:#fff');k.type='button';k.textContent='확인';k.onclick=()=>d.remove();
+  b.append(h,p,k);d.append(b);document.body.append(d);if(ms)setTimeout(()=>d.remove(),ms)}
+ function showLock(){let L=null;try{L=JSON.parse(ls.get(LOCK_KEY))}catch{}let d=document.getElementById('hqLock');if(!L){d?.remove();return}
+  if(!d){d=css(document.createElement('div'),'position:fixed;inset:0;z-index:2147483000;background:#1b1f24;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:600 22px/1.5 system-ui,sans-serif');d.id='hqLock';document.body.append(d)}
+  d.replaceChildren();const a=document.createElement('div');a.style.fontSize='64px';a.textContent='🔒';const b=document.createElement('div');b.style.cssText='font-size:28px;font-weight:800';b.textContent='운영이 잠시 중지되었습니다';const c=document.createElement('div');c.style.whiteSpace='pre-wrap';c.textContent=(L.text||'본사 점검 중입니다.')+'\n카운터에 문의해 주세요.';const e=document.createElement('div');e.style.cssText='font-size:14px;opacity:.6';e.textContent=devName();d.append(a,b,c,e)}
+ const bcs={};let VERMIN={};
+ const cmpVer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+ function showBc(slot,b){if(!b||b.kind==='off'||(b.until&&b.until<Date.now()))delete bcs[slot];else bcs[slot]=b;drawBc()}
+ function drawBc(){let d=document.getElementById('hqBand');const xs=Object.values(bcs).filter(b=>!b.until||b.until>Date.now());
+  const need=[...xs.map(b=>typeof b.minVer==='string'?b.minVer:''),VERMIN[opt.app]||''].filter(v=>v&&opt.ver&&cmpVer(opt.ver,v)<0).sort(cmpVer).pop();
+  if(!xs.length&&!need){d?.remove();return}
+  if(!d){d=css(document.createElement('div'),'position:fixed;left:0;right:0;bottom:0;z-index:2147481000;font:700 17px/1.45 system-ui,sans-serif;pointer-events:none');d.id='hqBand';document.body.append(d)}
+  d.replaceChildren(...xs.map(b=>{const r=css(document.createElement('div'),'padding:8px 14px;text-align:center;color:#fff;background:'+(b.kind==='maint'?'#b26a00':'#1565c0')+';border-top:1px solid rgba(255,255,255,.25)');r.textContent=(b.kind==='maint'?'🛠 점검 · ':'📢 ')+b.text+(b.until?' (~'+new Date(b.until).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+')':'');return r}),
+   ...(need?[(()=>{const r=css(document.createElement('div'),'padding:8px 14px;text-align:center;color:#fff;background:#c62828');r.textContent='⬆ 앱 업데이트가 필요합니다 (지금 v'+opt.ver+' → v'+need+' 이상) · 설정에서 "최신 버전으로 새로고침"';return r})()]:[]))}
+ setInterval(drawBc,60000);
+ /* ---- 바깥에서 쓰는 것 ---- */
+ function prefill(){if(cfg.code||cfg.on)return;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k===KEY||!k.startsWith('q24HqLink:'))continue;const o=JSON.parse(localStorage.getItem(k)||'{}');if(o.code&&o.pass){cfg={...cfg,code:o.code,pass:o.pass,store:cfg.store||o.store||'',broker:o.broker||cfg.broker};break}}}catch{}}
+ function init(o){opt={...opt,...o};KEY='q24HqLink:'+opt.app;DONE_KEY='q24HqDone:'+opt.app;LOCK_KEY='q24HqLock:'+opt.app;ERR_KEY='q24HqErr:'+opt.app;
+  try{errs=JSON.parse(ls.get(ERR_KEY))||[]}catch{errs=[]}try{done=JSON.parse(ls.get(DONE_KEY))||[]}catch{done=[]}
+  cfg={...cfg,...load()};
+  /* 같은 기기의 다른 Q24 앱에 본사 접속 정보가 있으면 미리 채워 둠 (켜기는 각 앱에서 [저장]) */
+  prefill();
+  const go=()=>{showLock();start()};document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()}
+ function save(n){cfg={...cfg,...n};cfg.store=String(cfg.store||'').trim().toUpperCase();cfg.code=String(cfg.code||'').trim();ls.set(KEY,JSON.stringify(cfg));start()}
+ const config=()=>{prefill();return{...cfg}};
+ return{init,save,config,state,req,start,stop,beat,configured,linkReady,pushErr,showMsg,devName,_seal:o=>seal(o),_unseal:s=>unseal(s)};
+})();
+
+/* ===== 인식기 ↔ 본사 PC 연결 (v2.13) =====
+   본사 설정을 켜지 않으면 예전과 똑같이 이 기기에서만 회원번호를 정합니다.
+   켜면 신규 등록마다 본사에 전화번호를 확인하고 번호를 받습니다. 본사 PC가 꺼져 있으면 신규 등록만 멈춥니다(입장은 그대로).
+   회원 자료는 지우지 않고, 본사 번호는 회원 정보에 hq 칸으로만 덧붙입니다. */
+const HQ_DEV_ID=(()=>{try{let d=localStorage.getItem('q24DevId');if(!d){d=[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('q24DevId',d)}return d}catch{return 'nodevid'}})();
+const HQ_SET_KEYS={level:['strict','normal','loose'],engine:['basic','sface'],confirm:['phone','pick'],handiIn:null,adapt:'bool',fill:'bool'};
+function hqSiteDefault(){try{const s=Remote.config().site.trim().toUpperCase();return /^Q24-\d{4}$/.test(s)?s:''}catch{return ''}}
+function hqStatusUi(st){const e=document.getElementById('hqStatus');if(!e)return;st=st||HQ.state();
+ e.textContent=!st.on?'본사 연결 꺼짐 · 신규 등록은 이 기기에서만 번호를 정합니다':!st.configured?'⚠ 매장번호(Q24-0000 형식)·본사 코드·본사 비밀번호를 모두 넣어 주세요':
+  !st.online?'⏳ 본사 연결 중…':st.hq==='off'?'⚠ 본사 PC가 꺼져 있습니다 · 지금은 신규 등록 불가 (입장은 됨)':st.hq==='on'?'✅ 본사 연결됨 · 매장 '+st.store+' · 이 기기 '+(st.dev||'미등록 ('+st.devName+')'):'✅ 연결됨 · 본사 PC 상태 확인 중 · 매장 '+st.store;
+ e.style.color=/⚠/.test(e.textContent)?'#a83732':/✅/.test(e.textContent)?'#087f70':''}
+function hqFill(){const g=id=>document.getElementById(id),c=HQ.config();if(!g('hqOn'))return;g('hqOn').checked=c.on;g('hqStore').value=c.store||hqSiteDefault();g('hqCode').value=c.code;g('hqPass').value=c.pass;hqStatusUi()}
+/* 신규 회원: 본사 확인 → 이 기기 회원번호(Q###)와 본사 번호(hq) */
+async function hqRegister(info){
+ const phone=String(info.phone||'').replace(/\D/g,''),localNum=nextNum(),st=HQ.config().store;
+ const r=await HQ.req('memberRegister',{phone,nick:info.nick||info.name,name:info.name||'',localNum});
+ if(r.ok&&r.member?.code){const mm=/-Q0*(\d+)$/.exec(r.member.code);let id=mm?fmtId(+mm[1]):fmtId(localNum);if(members.some(m=>m.id===id))id=fmtId(localNum);return{ok:true,id,hq:r.member.code}}
+ if(r.code==='exists'&&r.member?.code){const m=r.member,mm=/^(Q24-\d{4})-Q0*(\d+)$/.exec(m.code);
+  const id=mm&&mm[1]===st&&!members.some(x=>x.id===fmtId(+mm[2]))?fmtId(+mm[2]):fmtId(localNum);
+  if(mm&&mm[1]!==st){const l=await HQ.req('memberLink',{code:m.code,phone,localId:id});if(!l.ok)return{ok:false,msg:'기존 회원 연결 실패: '+(l.msg||l.code)+' · 카운터에 문의해 주세요.'}}
+  return{ok:true,id,hq:m.code,existed:true,homeName:m.homeName||m.home||''}}
+ if(['offline','hq_off','timeout','bad_key'].includes(r.code))return{ok:false,msg:'지금은 신규 등록을 할 수 없습니다 ('+r.msg+'). 카운터에 문의해 주세요. 회원이시면 [전화번호 뒷자리로 입장]은 됩니다.'};
+ return{ok:false,msg:(r.msg||'본사 확인 실패')+' · 카운터에 문의해 주세요.'}}
+async function hqRegisterUi(info){
+ const b=document.getElementById('regSave'),t=b?.textContent;if(b){b.disabled=true;b.textContent='본사 확인 중…'}document.getElementById('regError').textContent='본사에서 회원 정보를 확인하고 있습니다…';
+ try{const r=await hqRegister(info);document.getElementById('regError').textContent=r.ok?'':r.msg;
+  if(!r.ok){speak('지금은 신규 등록을 할 수 없습니다. 카운터에 문의해 주세요.','hqfail',3000);HQ.pushErr('신규 등록 본사 확인 실패: '+r.msg)}
+  else if(r.existed){toast('등록회원입니다 · 본사 회원번호 '+r.hq+(r.homeName?' ('+r.homeName+')':'')+' 로 연결합니다.',6000);speak('등록 회원입니다. 기존 회원번호로 연결합니다.','hqexist',3000)}
+  return r}finally{if(b){b.disabled=false;b.textContent=t}}}
+/* 기존 회원을 본사와 맞추기 (hq 칸만 채움 · 아무것도 지우지 않음) */
+async function hqSyncMembers(){
+ if(!HQ.configured())return toast('본사 연결을 먼저 저장해 주세요.');if(!db)return toast('회원 저장소 준비 중입니다.');
+ const todo=members.filter(m=>!m.hq);if(!todo.length)return toast('모든 회원이 이미 본사 번호를 갖고 있습니다.');
+ if(!confirm('본사 번호가 없는 회원 '+todo.length+'명을 본사에 확인·등록합니다.\n회원 정보는 지우거나 바꾸지 않고, 본사 번호만 덧붙입니다. 계속할까요?'))return;
+ const st=HQ.config().store,res={ok:0,linked:0,nophone:0,fail:0};const btn=document.getElementById('hqSync');btn.disabled=true;
+ try{for(const [i,m] of todo.entries()){btn.textContent='맞추는 중 '+(i+1)+'/'+todo.length;const phone=String(m.phone||'').replace(/\D/g,'');if(phone.length<10){res.nophone++;continue}
+  const n=/^Q(\d+)$/i.exec(m.id);let r=await HQ.req('memberRegister',{phone,nick:dn(m),name:m.realName||m.name||'',localNum:n?+n[1]:0});let hq='';
+  if(r.ok)hq=r.member.code;else if(r.code==='exists'){hq=r.member.code;if(!hq.startsWith(st+'-')){const l=await HQ.req('memberLink',{code:hq,phone,localId:m.id});if(!l.ok)hq=''}else{}if(hq)res.linked++}
+  if(!hq){res.fail++;if(['offline','hq_off','timeout','bad_key'].includes(r.code)){toast('본사 연결이 끊겨 멈췄습니다: '+r.msg,6000);break}continue}
+  const cur=members.find(x=>x.id===m.id);if(!cur)continue;const next={...cur,hq};await writeDB(s=>s.put(next));members[members.indexOf(cur)]=next;if(r.ok)res.ok++}
+ }finally{btn.disabled=false;btn.textContent='기존 회원 본사와 맞추기';renderMembers();Remote.pushMembers()}
+ const msg='본사 맞추기 끝 · 새로 등록 '+res.ok+' · 기존 번호 연결 '+res.linked+(res.nophone?' · 전화번호 없음 '+res.nophone:'')+(res.fail?' · 실패 '+res.fail:'');toast(msg,8000);document.getElementById('hqStatus').textContent=msg}
+async function hqDeviceRegister(){
+ if(!HQ.configured())return toast('본사 연결을 먼저 저장해 주세요.');
+ let r=await HQ.req('deviceRegister',{kind:'C',ver:VERSION,place:'카운터'});
+ if(r.code==='occupied'&&confirm(r.msg+'\n\n지금 기기: '+(r.current?.hwid||'?')+' · 이 기기: '+HQ_DEV_ID+'\n이 인식기로 교체할까요?'))r=await HQ.req('deviceRegister',{kind:'C',num:+String(r.device).slice(-3),ver:VERSION,place:'카운터',replace:true});
+ if(!r.ok)return toast('기기 등록 실패: '+(r.msg||r.code),6000);HQ.save({dev:r.device});toast('본사에 등록했습니다 · 이 인식기 '+r.device,6000);hqStatusUi()}
+/* 업주 비밀번호 확인 요청: 누르면 10초 보임 */
+function hqShowStorePw(){const c=Remote.config();document.getElementById('hqMsg')?.remove();HQ.showMsg('업주 웹 접속 정보 (본사 요청)','매장 코드: '+c.site+'\n비밀번호: ●●●●●●  (아래 [보기]를 누르면 10초 보입니다)\n\n이 창은 1분 뒤 닫힙니다.',60000);
+ const box=document.querySelector('#hqMsg div div:nth-child(2)'),btn=document.createElement('button');btn.type='button';btn.textContent='보기';btn.style.cssText='margin-top:10px;padding:10px 18px;font:700 18px system-ui;border-radius:10px;border:1px solid #888;background:#f4f4f4';
+ btn.onclick=()=>{box.textContent='매장 코드: '+c.site+'\n비밀번호: '+(c.pass||'(없음)');setTimeout(()=>{if(box.isConnected)box.textContent='매장 코드: '+c.site+'\n비밀번호: ●●●●●●'},10000)};box.after(btn)}
+HQ.init({app:'checkin',label:'인식기',kind:'C',ver:VERSION,hwid:()=>HQ_DEV_ID,
+ info:()=>({storeName:(()=>{try{const mc=JSON.parse(localStorage.getItem('q24Mcfg')||'null'),site=String(Remote.config().site||'').trim();return mc&&String(mc.site||'').trim()===site?String(mc.name||'').trim():''}catch{return ''}})(),bat:BAT.level,charging:BAT.charging,members:members.length,withHq:members.filter(m=>m.hq).length,inNow:Object.keys(visits?.open||{}).length,site:(()=>{try{return Remote.config().site}catch{return ''}})()}),
+ handles:['reload','update','getLog','getInfo','message','lock','unlock','ownerPwReset','setConfig'],
+ onCmd:async c=>{
+  if(c.type==='ownerPwReset'){hqShowStorePw();return{ok:true,result:'인식기 화면에 업주 접속 정보 창을 띄움 (보기 눌러야 표시)'}}
+  if(c.type==='setConfig'){const m=/^([\w.-]+)=(.*)$/s.exec(c.text||'');if(!m)return{ok:false,result:'"키=값" 형식이 아님'};const k=m[1],v=m[2].trim(),rule=HQ_SET_KEYS[k];
+   if(k==='storeName')return{ok:true,result:'매장 이름은 업주 웹 설정을 따릅니다 (업주 웹이 바꾸면 여기도 바뀜)'};
+   if(rule===undefined)return{ok:false,result:'인식기에서 바꿀 수 없는 키: '+k+' (가능: '+Object.keys(HQ_SET_KEYS).join(', ')+')'};
+   if(Array.isArray(rule)&&!rule.includes(v))return{ok:false,result:k+' 값은 '+rule.join('/')+' 중 하나'};
+   settings[k]=rule==='bool'?/^(1|true|on|yes|켜기)$/i.test(v):v;saveSettings();return{ok:true,result:k+'='+settings[k]+' (다음 새로고침부터 완전 적용)'}}
+  if(c.type==='reload'&&(session||document.getElementById('regDialog')?.open))return{ok:true,result:'손님 사용 중 · 끝나면 새로고침',after:()=>{const t=setInterval(()=>{if(!session&&!document.getElementById('regDialog')?.open){clearInterval(t);location.reload()}},3000)}};
+  return undefined},
+ onState:hqStatusUi});
+document.getElementById('hqSave').onclick=()=>{const g=id=>document.getElementById(id),store=g('hqStore').value.trim().toUpperCase(),old=HQ.config();
+ if(g('hqOn').checked&&!/^Q24-\d{4}$/.test(store))return toast('매장번호는 Q24-0001 형식으로 넣어 주세요.',5000);
+ HQ.save({on:g('hqOn').checked,store,code:g('hqCode').value.trim(),pass:g('hqPass').value,broker:(()=>{try{return Remote.config().broker}catch{return ''}})()||'wss://broker.emqx.io:8084/mqtt',dev:store===old.store?old.dev:''});
+ toast(g('hqOn').checked?'본사 연결을 저장했습니다.':'본사 연결을 껐습니다. 신규 등록은 이 기기에서만 번호를 정합니다.',5000);hqStatusUi()};
+document.getElementById('hqDev').onclick=hqDeviceRegister;document.getElementById('hqSync').onclick=hqSyncMembers;
+document.getElementById('hqPing').onclick=async()=>{const t=Date.now(),r=await HQ.req('ping',{},8000);toast(r.ok?'본사 PC 응답 · '+(Date.now()-t)+'ms · 본사 v'+r.ver:'본사 응답 없음: '+r.msg,5000)};
 </script>
 <script>
 /* ---------- 흐르는 안내 문구 (설정에서 변경) ---------- */
 (()=>{
  const KEY='q24Greet',DEF='Q24 당구장에 오신 것을 환영합니다';
  let g=(()=>{try{return Object.assign({text:DEF,speed:75},JSON.parse(localStorage.getItem(KEY))||{})}catch{return{text:DEF,speed:75}}})();
- if(String(g.text||'').trim()==='가브리엘 당구장에 오신 것을 환영합니다')g.text=DEF;   // 예전 기본 문구는 새 기본값으로
+ if(String(g.text||'').trim()==='가브리엘 당구장에 오신 것을 환영합니다')g.text=DEF;else if(String(g.text||'').includes('가브리엘 당구장'))g.text=String(g.text).split('가브리엘 당구장').join('Q24 당구장');   // 예전 기본 문구는 새 기본값으로
  const $g=id=>document.getElementById(id);
  function apply(){
   const sp=$g('greet'),box=sp?.parentElement;if(!sp||!box)return;
