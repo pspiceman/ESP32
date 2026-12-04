@@ -364,7 +364,7 @@ main{grid-template-columns:minmax(0,1fr) minmax(360px,1.25fr)}
 
 <!-- ---------- 설정 페이지 (⚙) ---------- -->
 <section id="settingsPage" hidden aria-label="설정">
- <header><div class="brand"><h1>⚙ 설정 <span class="verBadge" id="verBadge">v2.23</span></h1></div><div class="hdrRight"><button id="closeSettings" class="primary" type="button">닫고 입장 화면으로</button></div></header>
+ <header><div class="brand"><h1>⚙ 설정 <span class="verBadge" id="verBadge">v2.24</span></h1></div><div class="hdrRight"><button id="closeSettings" class="primary" type="button">닫고 입장 화면으로</button></div></header>
  <div class="spBody">
   <section class="card"><h2>카메라</h2>
    <div class="row"><button id="restart" type="button">카메라 재시작</button><select id="facing" aria-label="카메라 방향"><option value="user">전면 카메라</option><option value="environment">후면 카메라</option></select></div>
@@ -661,9 +661,11 @@ const Remote=(()=>{
   }else if(cmd.type==='sync'){pushState();pushMembers();res={ok:true}}
   else if(cmd.type==='tbBackup'){
    if(!db)res={ok:false,reason:'회원 저장소가 아직 열리지 않음'};else if(Date.now()-(cmd.at||0)>180000)res={ok:false,reason:'오래된 요청'};
-   else{const s=JSON.stringify(tbBuild()),CH=20000,n=Math.ceil(s.length/CH),rid=String(cmd.rid||'');
-    for(let i=0;i<n;i++){client.publish(base+'/tbk/'+rid,await seal({rid,i,n,d:s.slice(i*CH,(i+1)*CH)}),{qos:1});if(i%10===9)await new Promise(r=>setTimeout(r,60))}
-    store.set(TB_LAST,String(Date.now()));try{tbLastShow()}catch{}res={ok:true,n,size:s.length,members:members.length};toast('관리자 웹으로 인식기 백업을 보냈습니다 · 회원 '+members.length+'명')}}
+   else{const rid=String(cmd.rid||''),CH=16000,re=Array.isArray(cmd.only)&&window._tbk?.rid===rid&&Date.now()-window._tbk.at<15*60000;
+    if(!re)window._tbk={rid,s:JSON.stringify(tbBuild()),at:Date.now()};
+    const s=window._tbk.s,n=Math.ceil(s.length/CH),list=re?cmd.only.map(Number).filter(i=>i>=0&&i<n):[...Array(n).keys()];
+    for(const i of list){if(!client?.connected)break;client.publish(base+'/tbk/'+rid,await seal({rid,i,n,d:s.slice(i*CH,(i+1)*CH)}),{qos:1});await new Promise(r=>setTimeout(r,150))}   // 천천히 (공용 연결 서버가 몰아 보내면 끊음)
+    if(!re){store.set(TB_LAST,String(Date.now()));try{tbLastShow()}catch{}}res={ok:true,n,sent:list.length,size:s.length,members:members.length};if(!re)toast('관리자 웹으로 인식기 백업을 보내는 중 · 회원 '+members.length+'명')}}
   else if(cmd.type==='suggReply'||cmd.type==='suggDone'){res=window.MG?.suggCmd?window.MG.suggCmd(cmd):{ok:false,reason:'회원 웹 꺼짐'}}
   else if(cmd.type==='restore'){const v=cmd.visit||{};if(!v.id||!members.some(m=>m.id===v.id))res={ok:false,reason:'등록 회원 아님'};else if(visits.open[v.id])res={ok:false,reason:'이미 입실 중'};else{visits.open[v.id]={...v,restoredAt:Date.now()};saveVisits();renderMembers();renderInCount();event({type:'restore',visit:visits.open[v.id]});res={ok:true,visit:visits.open[v.id]};toast('관리자 입실 되살리기 · '+(v.nick||v.name)+' 님')}}
   else if(cmd.type==='checkin'){   // 🧪 임시: 관리자 강제 입실 (테스트용)
@@ -799,7 +801,7 @@ const Ntfy=(()=>{
 <script>
 'use strict';
 const $=id=>document.getElementById(id),video=$('video'),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const VERSION='2.23',PIPE='v3-align150',VISIT_KEY='q24Visits',PIN_KEY='q24SettingsPin',REMOTE_KEY='q24Remote';
+const VERSION='2.24',PIPE='v3-align150',VISIT_KEY='q24Visits',PIN_KEY='q24SettingsPin',REMOTE_KEY='q24Remote';
 const LIB='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
 const MODEL_URL='https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
 /* 표준 영역 · 품질 (얼굴 폭 ÷ 영상 짧은 변) */
