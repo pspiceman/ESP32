@@ -600,6 +600,7 @@ button[data-schedule-id].schedule-active::after{
     r433Log: "tswell/433home/log",
     scheduleCmd: "tswell/schedule/cmd",
     scheduleStatus: "tswell/schedule/status",
+    gwStatus: "tswell/gateway/status", // [FIX] retained 게이트웨이 상태(LWT) 구독
   };
 
   let client = null;
@@ -613,6 +614,7 @@ button[data-schedule-id].schedule-active::after{
   let bleOffStart = 0; // UI-side OFF debounce start (ms)
   const BLE_UI_OFF_CONFIRM_MS = 4000; // require 4s continuous OFF before showing OFF
   let mqttOk = false;
+  let gwOffline = false; // [FIX] LWT(online:false) 수신 시 true
 
 
   const $ = (id)=>document.getElementById(id);
@@ -654,7 +656,7 @@ button[data-schedule-id].schedule-active::after{
       addLog("MQTT connected");
       // Browser only needs status/log topics. Do not subscribe to command
       // topics, which only creates needless echoed traffic on a public broker.
-      const statusTopics = [TOPIC.miboxStatus, TOPIC.irStatus, TOPIC.r433Status, TOPIC.r433Log, TOPIC.scheduleStatus];
+      const statusTopics = [TOPIC.miboxStatus, TOPIC.irStatus, TOPIC.r433Status, TOPIC.r433Log, TOPIC.scheduleStatus, TOPIC.gwStatus];
       client.subscribe(statusTopics, { qos:0 }, (err)=>{
         if(err) addLog("SUB ERR: " + err.message);
         else{
@@ -693,10 +695,30 @@ button[data-schedule-id].schedule-active::after{
 
     client.on("message", (topic, payload)=>{
       const msg = payload.toString();
+      // [FIX] 게이트웨이 retained 상태: 접속 즉시 Gateway 표시 (5초 대기 제거)
+      if(topic === TOPIC.gwStatus){
+        try{
+          const j = JSON.parse(msg);
+          if(j.online === true){
+            gwOffline = false;
+            gwLastTs = Date.now();
+            setPill(stGw, true, "Gateway: OK");
+            if(j.rssi !== undefined && j.rssi !== -999) stRssi.innerText = "RSSI: " + j.rssi;
+          }else if(j.online === false){
+            gwOffline = true;
+            gwLastTs = 0;
+            setPill(stGw, false, "Gateway: OFF");
+            stRssi.innerText = "RSSI: --";
+            ble = false; bleLastTs = 0;
+            setPill(stBle, false, "BLE: --");
+          }
+        }catch(e){}
+      }
       if(topic === TOPIC.r433Status){
         try{
           const j = JSON.parse(msg);
           gw = j;
+          gwOffline = false;
           gwLastTs = Date.now();
           const ok = (j.wifi===1 && j.mqtt===1);
           setPill(stGw, ok, "Gateway: " + (ok ? "OK":"BAD"));
@@ -834,7 +856,7 @@ button[data-schedule-id].schedule-active::after{
 
     // Gateway(433 status) freshness
     if(!gwLastTs){
-      setPill(stGw, false, "Gateway: --");
+      setPill(stGw, false, gwOffline ? "Gateway: OFF" : "Gateway: --");
       stRssi.innerText = "RSSI: --";
     }else{
       const gwStale = (Date.now() - gwLastTs) > GW_STALE_MS;
@@ -861,6 +883,14 @@ button[data-schedule-id].schedule-active::after{
       ble = false;
       bleLastTs = 0;
       setPill(stBle, false, "BLE: --");
+      return;
+    }
+
+    // [FIX] OFF 디바운스 확정: 펌웨어는 OFF를 1번만 보내고 다음 하트비트는 10초 뒤라
+    // 기존 코드는 OFF 표시가 ~10초 늦었음. 4초 경과 시 여기서 바로 OFF 확정.
+    if(ble === true && bleOffStart && (Date.now() - bleOffStart) >= BLE_UI_OFF_CONFIRM_MS){
+      ble = false;
+      setPill(stBle, false, "BLE: OFF");
     }
   }, 1000);
 
