@@ -471,14 +471,10 @@ body.night-mode .inline-value { color: #e5e7eb; }
   </style>
 
   <!-- PWA -->
-  <link rel="manifest" href="./manifest_fixed.webmanifest">
+  <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#0b1020">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Door Control">
-  <link rel="icon" sizes="192x192" href="./door-icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" href="./doorControl.png" type="image/png">
+  <link rel="apple-touch-icon" href="./doorControl.png">
 
 </head>
 
@@ -1004,15 +1000,12 @@ const originalLedLabelNode = ledBtnNode.textContent;
     connectMQTT();
   </script>
 
+  <script src="./camera.js"></script>
+
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", async () => {
-        try {
-          await navigator.serviceWorker.register("./sw_fixed.js");
-          console.log("Service worker registered");
-        } catch (err) {
-          console.warn("Service worker registration failed", err);
-        }
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
       });
     }
   </script>
