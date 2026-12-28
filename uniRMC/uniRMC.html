@@ -508,7 +508,7 @@ button[data-schedule-id].schedule-active::after{
 <body>
 <header>
 <div class="row" style="justify-content:space-between">
-<div class="brand-title" style="font-weight:800; letter-spacing:.2px; font-size:24px;">Universal RMC</div>
+<div class="brand-title" style="font-weight:800; letter-spacing:.2px; font-size:24px;">Universal RMC <span style="font-size:11px; font-weight:600; opacity:.65; letter-spacing:0;">v1.0</span></div>
 <div class="pill" id="clock">--:--</div>
 </div>
 <div class="row status-row" style="margin-top:6px">
@@ -540,19 +540,19 @@ button[data-schedule-id].schedule-active::after{
 <section>
 <h2>433 RMC</h2>
 <div class="grid2">
+<button onclick="send433('SPK1')">거실전등</button>
+<button onclick="send433('SPK2')">외부등</button>
 <button data-schedule-id="rf_light" data-schedule-label="433 LIGHT" onclick="send433('LIGHT')">LIGHT</button>
 <button data-schedule-id="rf_door" data-schedule-label="433 DOOR" onclick="send433('DOOR')">DOOR</button>
-<button onclick="send433('SPK1')">SPK1</button>
-<button onclick="send433('SPK2')">SPK2</button>
 </div>
 </section>
 <section>
 <h2>IR RMC</h2>
 <div class="grid">
-<button data-schedule-id="ir_power1" data-schedule-label="IR POWER1" onclick="sendIR('POWER1')">POWER1</button>
+<button data-schedule-id="ir_power1" data-schedule-label="TV전원" onclick="sendIR('POWER1')">TV전원</button>
 <button onclick="sendIR('VOL-1')">VOL-</button>
 <button onclick="sendIR('VOL+1')">VOL+</button>
-<button data-schedule-id="ir_power2" data-schedule-label="IR POWER2" onclick="sendIR('POWER2')">POWER2</button>
+<button data-schedule-id="ir_power2" data-schedule-label="AUDIO전원" onclick="sendIR('POWER2')">AUDIO전원</button>
 <button onclick="sendIR('VOL-2')">VOL-</button>
 <button onclick="sendIR('VOL+2')">VOL+</button>
 </div>
